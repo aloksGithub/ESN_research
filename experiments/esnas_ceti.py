@@ -13,12 +13,18 @@ from pathlib import Path
 import random
 import sys
 import time
+import warnings
+
+# Apply on import so Windows-spawned workers inherit the same quiet setup.
+warnings.filterwarnings("ignore")
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import numpy as np
 import reservoirpy as rpy
+
+rpy.verbosity(0)
 
 from ceti import DEFAULT_DATA_DIR, DEFAULT_SPLIT
 from ceti.data import load_search_inputs, load_search_test
@@ -105,7 +111,6 @@ def main(argv=None):
     if args.prepare_only:
         print(f"Prepared manifest: {output}")
         return 0
-    rpy.verbosity(0)
     results = []
     test_x = test_y = test_records = None
     for repeat in range(args.repeats):
