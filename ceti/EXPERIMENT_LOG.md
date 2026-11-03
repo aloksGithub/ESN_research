@@ -1,6 +1,6 @@
 # CeTI-Locomotion experiment log
 
-Last updated: 2026-10-30.
+Last updated: 2026-11-03.
 
 This log records the experiments run during the CeTI investigation, their
 results, and the changes made in response. Entries follow the order of the
@@ -25,7 +25,7 @@ have not been collected in this workspace. Approximate numbers remain approximat
 | Fixed ESN learning curve, middle set | 500 segments, 10,000 rows | All 964 validation segments | 0.8187 +/- 0.0090 | Local, three seeds |
 | Fixed ESN learning curve, largest set | 1,000 segments, 20,000 rows | All 964 validation segments | 0.8492 +/- 0.0035 | Local, three seeds |
 | ESNAS with 10,000 training rows | 500 segments | Our complete test holdout | Approximately 0.79 | User-reported, one search; raw report not collected |
-| ESNAS, increased BO and five searches | 500 segments, 10,000 rows | Planned complete test holdout | **Pending** | Six BO iterations, five complete searches; preparation only |
+| ESNAS, increased BO and five searches | 500 segments, 10,000 rows | Our complete test holdout | **0.797127 +/- 0.009779** | Complete five-repeat report pasted by user; 17.89 search hours total |
 | SVM, matched 500-segment pool | 500-segment pool, 20 frames/segment | Our complete test holdout | 0.813951 | User-provided console screenshot; selected fold 6 |
 
 Values with `+/-` are means and sample standard deviations across reservoir
@@ -372,7 +372,7 @@ and [data manifest](../results/esnas_ceti/ten_thousand_rows_prepare/data.json).
 Run on the experiment PC:
 
 ```powershell
-python experiments/esnas_ceti.py --bo-iter 3 --repeats 1
+python experiments/esnas_ceti.py --bo-iter 3 --repeats 1 --feature-set all
 ```
 
 The explicit flags preserve this historical search budget after the later
@@ -460,19 +460,20 @@ reported ESNAS score of 0.79, at the same configured 500-segment pool size and
 is no demonstrated ESNAS advantage yet. The SVM retains a 450-segment fold
 estimator; ESNAS fits all 500 segments and uses a separate subject-disjoint
 validation cohort. The stronger-BO, five-search ESNAS experiment in entry 9
-is the next planned comparison; no results from that budget have been reported.
+is recorded in entry 9 with a subsequently verified mean test F1 of
+0.797127 across five repeats, approximately 0.016824 below the SVM.
 
-## 9. Increased BO budget and five independent searches
+## 9. Increased BO budget and five independent searches: mean F1 0.797127
 
 Following the 0.79 result, the requested next ESNAS experiment increases BO
 iterations from **3 to 6** and complete independent searches from **1 to 5**.
 These are now the defaults in [esnas_ceti.py](../experiments/esnas_ceti.py).
 
 ```powershell
-python experiments/esnas_ceti.py
+python experiments/esnas_ceti.py --feature-set all
 
 # Equivalent explicit search-budget settings:
-python experiments/esnas_ceti.py --bo-iter 6 --repeats 5
+python experiments/esnas_ceti.py --bo-iter 6 --repeats 5 --feature-set all
 ```
 
 Training remains 100 segments/class (500 segments; 10,000 timestep rows), with
@@ -491,13 +492,131 @@ initializations and BO evaluations. The five searches use seeds `1234123123`,
 `1234124123`, `1234125123`, `1234126123`, and `1234127123`; training/validation
 recordings are shared across repeats.
 
-**Status:** configured for the experiment PC. No completed results for this
-expanded budget have been reported, and no full search was launched locally.
+The expanded setup was configured for the experiment PC; no full search was
+launched locally.
 Data-only preparation verified the new defaults and preserved the existing
 training and validation recordings:
 [configuration](../results/esnas_ceti/bo6_five_repeats_prepare/config.json) and
 [data manifest](../results/esnas_ceti/bo6_five_repeats_prepare/data.json).
 The historical 0.79 result remains a single-search result at three BO iterations.
+
+**User-reported outcome, 2026-11-02:** the user completed the five repeats and
+reported that test macro-F1 was still approximately **0.79**, then explicitly
+confirmed that this is the **mean across all five repeats**. The user then
+supplied the complete five-repeat report as text, giving exact metrics,
+architectures, and timings below. The remote `config.json`, prediction files,
+and a failure-cause breakdown have not been supplied.
+
+An initially pasted two-entry report was not the complete result: its test
+scores were 0.786849 and 0.799326, with mean 0.793088. Those entries also had
+different architectures and timings from repeats 0 and 1 in the later full
+report. They must not be appended to or averaged with the five-repeat result.
+The latest complete report is used as the authoritative result for this entry.
+
+### Complete five-repeat results
+
+| Repeat | Selection mean validation F1 | Saved-model validation F1 | Test macro-F1 | Search time (hours) | Recorded candidate slots |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0.848561 | 0.858711 | 0.804954 | 3.9834 | 1,673 |
+| 1 | 0.841365 | 0.861678 | 0.801037 | 2.7911 | 1,540 |
+| 2 | 0.852329 | 0.842490 | 0.802643 | 3.0327 | 1,540 |
+| 3 | 0.845873 | 0.851531 | 0.796461 | 4.0036 | 1,673 |
+| 4 | 0.835624 | 0.808213 | 0.780541 | 4.0772 | 1,673 |
+
+- Mean test macro-F1: **0.7971269087489243**, as reported in the JSON.
+- Sample SD of test macro-F1 across the five repeats: **0.0097790943**.
+- Test macro-F1 range: **0.780541-0.804954**.
+- Mean test accuracy: **0.787103825136612**.
+- Mean saved-model validation macro-F1: **0.8445247890**.
+- Mean selection score across repeats: **0.8447504289**. This score already
+  averages three initializations within each architecture evaluation.
+- Mean saved-model validation minus test F1: **0.0473978803**.
+- Total reported search time: **64,396.9493 seconds = 17.8880 hours**;
+  mean 3.5776 hours per search. These are `search_seconds` totals, not an
+  end-to-end timing including all data preparation and test inference.
+- Total recorded candidate slots: **8,099**. The count includes failures and
+  timeout placeholders; it is not 8,099 successful trained models or unique
+  architectures. The three initializations per candidate are another dimension.
+
+The script rewrites the aggregate `report.json` after every completed repeat,
+so an intermediate file can contain fewer than five entries. Repeats 0 through
+4 are **five** repeats, despite the final index being 4.
+
+### Winning architectures
+
+All include a 102-channel Input and five-class readout; consecutive nodes
+are connected in a chain.
+
+| Repeat | Architecture | Selected parameters |
+|---:|---|---|
+| 0 | Reservoir 328 -> Ridge | leak 0.683591; spectral radius 0.5; input connectivity 0.05; recurrent connectivity 0.5; Ridge 0 |
+| 1 | NVAR -> Reservoir 1295 -> Ridge | NVAR delay 4/order 1/stride 2; reservoir leak 0.945605, spectral radius 1.361423, input connectivity 0.293943, recurrent connectivity 0.299284; Ridge 0 |
+| 2 | Reservoir 470 -> Ridge -> Ridge | leak 0.438162; spectral radius 0.727796; input connectivity 0.061198; recurrent connectivity 0.304763; Ridge parameters 1.506716e-5 and 9.816221e-5 |
+| 3 | Reservoir 611 -> Ridge | leak 0.580122; spectral radius 0.611953; input connectivity 0.091108; recurrent connectivity 0.433063; Ridge 7.018722e-5 |
+| 4 | Reservoir 423 -> Ridge | leak 0.656772; spectral radius 1.247442; input connectivity 0.079126; recurrent connectivity 0.091159; Ridge 1.529146e-5 |
+
+These are different winners across repeats; the search is not returning one
+identical architecture every time. The two consecutive Ridge nodes in repeat 2
+do not introduce an additional nonlinear feature transformation. The NVAR in
+repeat 1 has order 1, so it adds linear delayed features before the nonlinear
+reservoir. The zero Ridge parameters in repeats 0 and 1 mean those selected
+readouts have no Ridge penalty; they are not evidence of a failed fit by themselves.
+
+### Validation subject differences
+
+Validation subject `sub-K49` had macro-F1 values 0.662606, 0.614519, 0.510345,
+0.511628, and 0.512941 (mean **0.562408**). Subject `sub-K14` was consistently
+around 0.72-0.74, while some other validation subject scores approached 1.0.
+This shows substantial variation among unseen subjects. It does not establish
+that any subject's data is faulty or identify which test subjects are difficult.
+Per-class and per-subject test predictions are needed for that diagnosis.
+
+### Terminal failure and timeout evidence
+
+The supplied terminal excerpt shows repeated generation evaluation times of
+approximately **1,266-1,277 seconds**, near the configured **1,260-second** BO
+worker-batch deadline. Generation 6 includes a stagnation-triggered random
+population and takes approximately **2,541 seconds**, consistent with two
+such batch evaluations plus overhead. The displayed best fitness
+`0.164375637949159` corresponds to validation F1 `0.835624362050841`, exactly
+matching repeat 4's final selection score.
+
+Reported generation failure rates were **19.29%, 55.71%, 31.43%, 61.43%,
+45.71%, and 86.43%**. These are not measured timeout rates:
+
+- [generationRun](../src/algorithms/ESN_GA_BO.py) counts recorded losses equal
+  to the default failure loss of 1.0 in its recent fitness window.
+- [CetiESNAS](search.py) maps an unfinished/failed BO job to seven failed
+  candidate slots. Any completed initialization exception also returns the
+  default failure loss, without recording its exception details.
+- BO validity rejections, including memory/readout constraints, produce the
+  same default loss. Even a valid zero-F1 model could share that loss value.
+- Consequently, the displayed percentage mixes causes and counts candidate
+  slots, not necessarily distinct failed models or BO jobs. A reset generation's
+  recent window is also not a clean summary of all work done in that generation.
+
+Code inspection found that [BO](../src/algorithms/ESN_GA_BO.py) returns results
+only after its complete search finishes. The
+[pool runner](../src/parallel_processing.py) applies a common batch deadline,
+returns `None` for jobs unfinished when collected, and terminates the pool on
+context exit. Successful earlier BO points from an unfinished job are therefore
+not retained in the parent search. The repeated near-deadline timings strongly
+suggest timeout-limited batches, but the supplied logs do not establish how
+many failures were timeouts versus other causes.
+
+**Finding:** the SVM's 0.813951 is **0.016824** above the five-repeat ESNAS
+mean; it is **0.008997** above the best observed ESNAS repeat. The best repeat
+is descriptive, not a model-selection rule based on test scores. More BO did
+not demonstrate a clear observed gain over the earlier approximate 0.79,
+but high failure rates and loss of partial BO results mean this experiment
+does not establish that a well-executed larger search cannot help.
+
+Before further increasing BO, the next implementation priorities are to log
+failure causes and completed-work counts, and preserve successful BO points
+when a later point exceeds the deadline. A small controlled timing comparison
+at fewer workers could test CPU/RAM contention; 20-worker contention is a
+hypothesis, not confirmed by the supplied report. A fixed-ESN test control at
+the same 500-segment pool remains outstanding.
 
 ## Implementation checks, separate from scientific results
 
@@ -534,8 +653,10 @@ not establish Python 3.9 compatibility.
    and subject cohorts prevent attributing the entire gap to data size alone.
 4. The 10,000-row search now has a user-reported test macro-F1 of 0.79.
    The SVM comparison at the same configured 500-segment pool size achieved
-   test macro-F1 0.813951, approximately 0.024 higher. The six-BO-iteration,
-   five-search ESNAS experiment remains pending.
+   test macro-F1 0.813951. The complete six-BO-iteration, five-search report
+   gives **0.797127 +/- 0.009779**, approximately 0.016824 below that SVM,
+   at 17.89 reported search hours. The near-deadline generation times and
+   high mixed-cause failure rates require investigation before more BO.
    A fixed-ESN test comparison at that size also remains outstanding. Repeated use
    of this test holdout for development means these scores are exploratory,
    rather than a fresh untouched final evaluation.

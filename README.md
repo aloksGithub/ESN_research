@@ -284,9 +284,12 @@ Current ESNAS defaults (all exposed as CLI options):
 | Generations / population | 10 / 20 |
 | BO initial random points / iterations | 0 / 6 |
 | Initializations per candidate / experiment repeats | 3 / 5 |
-| Initial intermediate-node range | 1–2 |
+| Initial intermediate-node range | 3–4 |
 | Warmup / terminal Ridge fitting passes | 3 / 2 |
 | Time budget per initialization / memory estimate limit | 60 seconds / 756 MiB |
+
+The intermediate-node range excludes Input and the final readout, giving
+5–6 total components in an initial architecture.
 
 These parameters are initial guesses. All main-branch node types remain
 available, subject to existing validity and memory checks. Fitness minimizes

@@ -71,8 +71,8 @@ def main(argv=None):
     parser.add_argument("--timeout", type=float, default=60,
                         help="Seconds/initialization budget, multiplied across each BO worker's evaluations.")
     parser.add_argument("--memory-limit", type=float, default=756)
-    parser.add_argument("--min-nodes", type=int, default=1)
-    parser.add_argument("--max-nodes", type=int, default=2)
+    parser.add_argument("--min-nodes", type=int, default=3)
+    parser.add_argument("--max-nodes", type=int, default=4)
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--smoke-test", action="store_true", help="One generation, four tiny seed models, two workers.")
     args = parser.parse_args(argv)
