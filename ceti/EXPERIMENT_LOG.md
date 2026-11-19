@@ -1,14 +1,20 @@
 # CeTI-Locomotion experiment log
 
-Last updated: 2026-11-03.
+Last updated: 2026-11-19.
 
 This log records the experiments run during the CeTI investigation, their
 results, and the changes made in response. Entries follow the order of the
 investigation; individual run dates are not assigned where they were not saved.
 
-**Evidence:** local results are linked to saved artifacts. Results run on the
-other PC are labeled **user-reported**; their complete reports and configurations
-have not been collected in this workspace. Approximate numbers remain approximate.
+**Evidence:** local run outputs were removed when the investigation was paused
+on 2026-11-19. References to `results/` below record the original artifact
+paths; those files are no longer present. Results run on the other PC are
+labeled **user-reported**; their complete reports and configurations have not
+been collected in this workspace. Approximate numbers remain approximate.
+The later handcrafted searches are documented in
+[HANDCRAFTED_SEARCH.md](HANDCRAFTED_SEARCH.md),
+[COMPLEX_SEARCH.md](COMPLEX_SEARCH.md), and
+[FRAME_100_COMPARISON.md](FRAME_100_COMPARISON.md).
 
 ## Results at a glance
 
@@ -27,9 +33,16 @@ have not been collected in this workspace. Approximate numbers remain approximat
 | ESNAS with 10,000 training rows | 500 segments | Our complete test holdout | Approximately 0.79 | User-reported, one search; raw report not collected |
 | ESNAS, increased BO and five searches | 500 segments, 10,000 rows | Our complete test holdout | **0.797127 +/- 0.009779** | Complete five-repeat report pasted by user; 17.89 search hours total |
 | SVM, matched 500-segment pool | 500-segment pool, 20 frames/segment | Our complete test holdout | 0.813951 | User-provided console screenshot; selected fold 6 |
+| ESNAS, 3-4 intermediate nodes | 500 segments, 20 frames/segment | Our complete test holdout | 0.792794 +/- 0.009975 | User-reported, five searches |
+| Handcrafted simple ESN, 20 frames | 500 segments | Our complete test holdout | 0.807317 | Validation-selected from 100 candidates |
+| Handcrafted complex ESN, 20 frames | 500 segments | Our complete test holdout | 0.800140 | Validation-selected from 100 candidates |
+| Handcrafted simple ESN, 100 frames | 500 segments | Our complete test holdout | 0.749872 | Frozen candidate replay; validation-selected |
+| Handcrafted complex ESN, 100 frames | 500 segments | Our complete test holdout | 0.806423 | Frozen candidate replay; validation-selected |
+| SVM, matched 500-segment pool | 500 segments, 100 frames/segment | Our complete test holdout | 0.800587 | Local matched run; selected fold 10 |
 
 Values with `+/-` are means and sample standard deviations across reservoir
-initializations, not confidence intervals or uncertainty across subject splits.
+initializations or independent searches, as indicated in each row. They are
+not confidence intervals or uncertainty across subject splits.
 **Validation and test scores in this table must not be treated as equivalent.**
 
 ## Common data and evaluation protocol
@@ -50,14 +63,22 @@ initializations, not confidence intervals or uncertainty across subject splits.
   class label. Thus the small SVM pool has 200 sample rows, while the same
   recordings give an ESN 4,000 timestep rows at 20 frames.
 - Shared subject split: 30 training subjects, 10 validation subjects, and
-  10 test subjects, saved in
-  [subject_split.json](../results/ceti_timing/subject_split.json), seed
-  `1234123123`. These groups contain 2,793, 964, and 915 segments respectively.
+  10 test subjects, generated with seed `1234123123`. These groups contain
+  2,793, 964, and 915 segments respectively. The original
+  `results/ceti_timing/subject_split.json` was removed with the run outputs;
+  the subject IDs are retained below.
 - Our test IDs are explicit and reproducible, **not the recovered original
   paper test IDs**. Copy the manifest when transferring the experiment to
   another PC; a different subject split changes the comparison.
 - Test subjects: `sub-K101`, `sub-K19`, `sub-K27`, `sub-K31`, `sub-K50`,
   `sub-K53`, `sub-K74`, `sub-K82`, `sub-K90`, and `sub-K97`.
+- Validation subjects: `sub-K14`, `sub-K18`, `sub-K33`, `sub-K37`, `sub-K39`,
+  `sub-K49`, `sub-K60`, `sub-K67`, `sub-K8`, and `sub-K9`.
+- Training subjects: `sub-K0`, `sub-K1`, `sub-K10`, `sub-K13`, `sub-K15`,
+  `sub-K17`, `sub-K2`, `sub-K21`, `sub-K22`, `sub-K29`, `sub-K32`, `sub-K35`,
+  `sub-K36`, `sub-K38`, `sub-K43`, `sub-K44`, `sub-K48`, `sub-K55`, `sub-K58`,
+  `sub-K59`, `sub-K61`, `sub-K64`, `sub-K68`, `sub-K69`, `sub-K76`, `sub-K78`,
+  `sub-K84`, `sub-K88`, `sub-K94`, and `sub-K99`.
 - ESN scaling is MaxAbs per input channel, fitted only on the selected training
   timesteps. State is reset between recordings. Training uses one-hot targets
   at each timestep; prediction averages output scores after three warmup frames,
@@ -86,16 +107,16 @@ below are local measurements; the other PC can have different timings.
 **Question:** can native main-branch ESNs fit this representation within the
 roughly 30-60 second model-training budgets used in previous experiments?
 
-Script: [ceti_esn_timing.py](../experiments/ceti_esn_timing.py).
+Script: ceti_esn_timing.py (`experiments/ceti_esn_timing.py`, removed).
 
 Both pilots used 40 training segments/class (200 total, 4,000 rows) and 10
 validation segments/class (50 total, 1,000 rows), at 20 frames. They compared
 all 102 inputs with `leg6`. No test motion contents were read.
 
-The [first pilot](../results/ceti_timing/first_pilot/report.json) ran one seed
+The first pilot (`results/ceti_timing/first_pilot/report.json`, removed) ran one seed
 with one worker and a 20-second complete-trial timeout: 15 successful trials
 and one preflight skip. The
-[stress pilot](../results/ceti_timing/stress_pilot/report.json) used four workers
+stress pilot (`results/ceti_timing/stress_pilot/report.json`, removed) used four workers
 and a 30-second timeout: 11 successful trials and one preflight skip.
 
 Selected full-input results:
@@ -118,7 +139,7 @@ profiles and generally poorer validation F1. Full-input NVAR configurations
 were rejected by existing preflight memory limits before allocation. Across
 the two pilots there were 26 successful trials and two preflight skips.
 
-A separate [timeout check](../results/ceti_timing/timeout_check/report.json)
+A separate timeout check (`results/ceti_timing/timeout_check/report.json`, removed)
 used a 0.1-second trial budget and terminated as expected. It was a control-flow
 check, not a model-performance measurement.
 
@@ -128,10 +149,10 @@ to JAX or removing all expensive node types.
 
 ## 2. Fixed-model feasibility test on the complete holdout
 
-Script: [ceti_esn_test.py](../experiments/ceti_esn_test.py).
-Artifacts: [summary](../results/ceti_test/first_full_holdout/summary.txt),
-[report](../results/ceti_test/first_full_holdout/report.json), and
-[plan](../results/ceti_test/first_full_holdout/plan.json).
+Script: ceti_esn_test.py (`experiments/ceti_esn_test.py`, removed).
+Artifacts: summary (`results/ceti_test/first_full_holdout/summary.txt`, removed),
+report (`results/ceti_test/first_full_holdout/report.json`, removed), and
+plan (`results/ceti_test/first_full_holdout/plan.json`, removed).
 
 Two profiles, five initializations each, were trained on the same 200 segments
 with all 102 inputs. All 915 test segments were evaluated at 20 frames.
@@ -272,16 +293,16 @@ validation procedure, and model representation remain distinct factors.
 **Question:** does adding training data help a fixed ESN, and is its fitting
 time practical before paying for another complete ESNAS search?
 
-Script: [ceti_esn_learning_curve.py](../experiments/ceti_esn_learning_curve.py).
+Script: ceti_esn_learning_curve.py (`experiments/ceti_esn_learning_curve.py`, removed).
 
 ```powershell
 python experiments/ceti_esn_learning_curve.py
 ```
 
-Artifacts: [summary](../results/ceti_learning_curve/first_validation_curve/summary.txt),
-[report](../results/ceti_learning_curve/first_validation_curve/report.json),
-[trial CSV](../results/ceti_learning_curve/first_validation_curve/trials.csv),
-and [configuration](../results/ceti_learning_curve/first_validation_curve/config.json).
+Artifacts: summary (`results/ceti_learning_curve/first_validation_curve/summary.txt`, removed),
+report (`results/ceti_learning_curve/first_validation_curve/report.json`, removed),
+trial CSV (`results/ceti_learning_curve/first_validation_curve/trials.csv`, removed),
+and configuration (`results/ceti_learning_curve/first_validation_curve/config.json`, removed).
 
 ### Design
 
@@ -366,8 +387,8 @@ Data-only preparation confirmed `(10000, 102)` training inputs and
 `(19280, 102)` validation inputs, one repeat, and 20 configured workers.
 No models or search populations were constructed by this check, and test
 motion contents remained unread. Artifacts:
-[configuration](../results/esnas_ceti/ten_thousand_rows_prepare/config.json)
-and [data manifest](../results/esnas_ceti/ten_thousand_rows_prepare/data.json).
+configuration (`results/esnas_ceti/ten_thousand_rows_prepare/config.json`, removed)
+and data manifest (`results/esnas_ceti/ten_thousand_rows_prepare/data.json`, removed).
 
 Run on the experiment PC:
 
@@ -427,7 +448,7 @@ python experiments/svm_ceti.py --training-subset full --frames 20
 python experiments/svm_ceti.py --training-subset small --train-per-class 40 --frames 20
 ```
 
-Local [data-only preparation](../results/svm_ceti/matched_500_prepare/data.json)
+Local data-only preparation (`results/svm_ceti/matched_500_prepare/data.json`, removed)
 confirmed `(500, 2040)` SVM inputs; its training records exactly matched the
 saved 10,000-row ESNAS preparation manifest, and test contents remained unread.
 
@@ -496,8 +517,8 @@ The expanded setup was configured for the experiment PC; no full search was
 launched locally.
 Data-only preparation verified the new defaults and preserved the existing
 training and validation recordings:
-[configuration](../results/esnas_ceti/bo6_five_repeats_prepare/config.json) and
-[data manifest](../results/esnas_ceti/bo6_five_repeats_prepare/data.json).
+configuration (`results/esnas_ceti/bo6_five_repeats_prepare/config.json`, removed) and
+data manifest (`results/esnas_ceti/bo6_five_repeats_prepare/data.json`, removed).
 The historical 0.79 result remains a single-search result at three BO iterations.
 
 **User-reported outcome, 2026-11-02:** the user completed the five repeats and
@@ -618,21 +639,69 @@ at fewer workers could test CPU/RAM contention; 20-worker contention is a
 hypothesis, not confirmed by the supplied report. A fixed-ESN test control at
 the same 500-segment pool remains outstanding.
 
+## 10. ESNAS with 3-4 intermediate nodes, five searches
+
+**Evidence:** complete user-reported terminal output from
+`C:\Users\admin\Desktop\ESN_research\results\esnas_ceti\20261103_214252_918257`.
+The remote JSON report and winning architectures have not been inspected.
+
+The configured initial intermediate-node range increased from 1-2 to 3-4.
+Training remained 500 segments at 20 frames per segment (10,000 rows), with
+all 102 inputs. Validation used 964 segments (19,280 rows); the established
+test split contains 915 segments. Other search settings remained 10 generations,
+population 20, six BO iterations plus the default point, three initializations
+per candidate, five repeats, and 20 workers.
+
+| Repeat | Selection mean validation F1 (rounded) | Saved-model validation F1 (rounded) | Test macro-F1 |
+|---:|---:|---:|---:|
+| 0 | 0.8499 | 0.8420 | 0.777827 |
+| 1 | 0.8418 | 0.8379 | 0.789627 |
+| 2 | 0.8413 | 0.8471 | 0.794247 |
+| 3 | 0.8372 | 0.8256 | 0.804507 |
+| 4 | 0.8402 | 0.8140 | 0.797762 |
+
+Mean test macro-F1 from the full-precision console values is
+**0.7927939394**, with sample SD **0.0099752050**. This is 0.004333 below
+the earlier 1-2-node mean (0.797127), and 0.021157 below the 500-segment
+SVM result (0.813951). The small decrease alone does not establish a
+systematic disadvantage for larger architectures.
+
+The execution evidence is more concerning: repeat 4 generations 4, 5, 6,
+9, and 10 each reported all 20 BO jobs timing out and 100% failure. Each
+such batch used approximately 21 minutes without returning candidate results.
+The 1,260-second deadline is 60 seconds times three initializations times
+seven BO points; it is enforced on whole BO jobs through a common batch
+deadline, rather than independently on each model fit. Successful earlier
+points within an unfinished job are discarded by the current implementation.
+
+Other generations had substantial failures without timeout warnings, so
+timeouts cannot explain every failure. Validity rejections and evaluation
+exceptions still share the same default loss. CPU/RAM contention at 20
+workers remains a hypothesis requiring measurement.
+
+**Finding:** increasing architecture complexity did not improve observed
+test performance under this execution budget. Before another large search,
+preserve completed BO evaluations across later timeouts, record failure
+causes, and check runtime at a few worker counts. These logs do not establish
+that larger models have intrinsically worse predictive capacity. No search
+code or parameters were changed in response to this report.
+
 ## Implementation checks, separate from scientific results
 
 | Check | Outcome | Artifacts |
 |---|---|---|
-| SVM 20-frame smoke run: 20 training segments, two folds | Completed; test macro-F1 0.5207 | [Report](../results/svm_ceti/smoke_20/report.json) |
-| SVM 100-frame smoke run: 20 training segments, two folds | Completed; test macro-F1 0.5181 | [Report](../results/svm_ceti/smoke_100/report.json) |
-| Original ESNAS smoke: four tiny seed architectures, two workers, one generation | Completed; eight candidate evaluations, validation F1 0.5743, test F1 0.6367 | [Report](../results/esnas_ceti/smoke_check/report.json) |
-| Revised-evaluator ESNAS smoke, same bounded setup and 50-segment validation cap | Completed; same validation/test F1; mean and saved-model metrics recorded separately | [Report](../results/esnas_ceti/expanded_validation_smoke/report.json) |
-| Full-validation preparation | Confirmed 4,000 train / 19,280 validation rows | [Configuration](../results/esnas_ceti/expanded_validation_prepare/config.json) |
-| Updated 10,000-row preparation | Confirmed 10,000 train / 19,280 validation rows | [Configuration](../results/esnas_ceti/ten_thousand_rows_prepare/config.json) |
-| Automated CeTI tests after learning-curve addition and default-size change | 29 passed | [Experiment tests](../tests/test_ceti_experiments.py), [data/model tests](../tests/test_ceti_timing.py), [learning-curve tests](../tests/test_ceti_learning_curve.py) |
+| SVM 20-frame smoke run: 20 training segments, two folds | Completed; test macro-F1 0.5207 | Report (`results/svm_ceti/smoke_20/report.json`, removed) |
+| SVM 100-frame smoke run: 20 training segments, two folds | Completed; test macro-F1 0.5181 | Report (`results/svm_ceti/smoke_100/report.json`, removed) |
+| Original ESNAS smoke: four tiny seed architectures, two workers, one generation | Completed; eight candidate evaluations, validation F1 0.5743, test F1 0.6367 | Report (`results/esnas_ceti/smoke_check/report.json`, removed) |
+| Revised-evaluator ESNAS smoke, same bounded setup and 50-segment validation cap | Completed; same validation/test F1; mean and saved-model metrics recorded separately | Report (`results/esnas_ceti/expanded_validation_smoke/report.json`, removed) |
+| Full-validation preparation | Confirmed 4,000 train / 19,280 validation rows | Configuration (`results/esnas_ceti/expanded_validation_prepare/config.json`, removed) |
+| Updated 10,000-row preparation | Confirmed 10,000 train / 19,280 validation rows | Configuration (`results/esnas_ceti/ten_thousand_rows_prepare/config.json`, removed) |
+| Automated CeTI tests after learning-curve addition and default-size change | 29 passed | Experiment tests (`tests/test_ceti_experiments.py`, removed), data/model tests (`tests/test_ceti_timing.py`, removed), learning-curve tests (`tests/test_ceti_learning_curve.py`, removed) |
 
 Smoke scores verify execution and reporting. They are not tuned baselines and
-must not be confused with the full SVM runs reported from the other PC. No
-full 100-frame SVM benchmark has been reported; only its smoke check is recorded.
+must not be confused with full SVM runs. At the time of these implementation
+checks, only a 100-frame smoke check had been recorded. A later matched
+100-frame SVM run is summarized below.
 
 Tests cover interpolation and SVM parity with supplied code, training-only
 scaling, subject separation and test-file access guards, sequence reset and
@@ -663,4 +732,42 @@ not establish Python 3.9 compatibility.
 5. Collect the remote SVM and ESNAS `config.json`, `report.json`, and prediction
    files to replace approximate numbers and verify exact settings. Local
    artifact links depend on keeping the corresponding `results/` directories;
-   those files are not automatically staged with this Markdown log.
+   those local run outputs were removed when the investigation was paused.
+
+## 11. Handcrafted searches and 100-frame replay
+
+Two separate, validation-guided searches each tested 100 ESN architectures at
+20 frames per segment. The simple search refined Reservoir dynamics, widths,
+readouts, NVAR and IP variants. The complex search explored parallel and deep
+reservoirs, skip connections and mixed branches. In each search, five batches
+of 20 were designed in sequence: validation scores, fit times and failures from
+one batch informed the next. The top ten were selected by validation macro-F1
+before being evaluated on all 915 test segments. One initialization seed was
+used per candidate. The simple search had 99 finite fits; the complex search
+had 100. Their detailed batch decisions and ranked test scores are in the
+separate handcrafted-search documents linked above.
+
+The 100-frame runs replayed those *same frozen candidate lists*, ranked them
+again using 100-frame validation scores, then tested their new top tens. They
+were not a second guided architecture search. All runs used the same 500
+training segments, 964 validation segments, ten test subjects, and 102 input
+channels; 100 frames added no independent recordings. The 100-frame ESN
+warmup was 15 frames, preserving the 15% fraction used at 20 frames.
+
+| Method | Frames/segment | Validation-selected test macro-F1 | Top-ten mean test macro-F1 |
+|---|---:|---:|---:|
+| Simple ESN | 20 | 0.807317 | 0.809114 |
+| Complex ESN | 20 | 0.800140 | 0.799868 |
+| Simple ESN | 100 | 0.749872 | 0.792753 |
+| Complex ESN | 100 | 0.806423 | 0.809280 |
+| Paper-style SVM, matched 500-segment pool | 20 | 0.813951 | N/A |
+| Paper-style SVM, matched 500-segment pool | 100 | 0.800587 | N/A |
+
+The 100-frame complex validation winner scored 0.873925 on validation and
+0.806423 on test, a 0.067502 gap. The 100-frame simple winner scored
+0.856001 and 0.749872 respectively, a 0.106129 gap. The complex top-ten mean
+test score rose from 0.799868 at 20 frames to 0.809280 at 100 frames, while
+the matched SVM dropped from 0.813951 to 0.800587. Median ESN fit time rose
+3.8-fold for simple models and 4.3-fold for complex models. These results do
+not establish a dataset-wide performance ceiling; the 500-recording training
+limit and repeated exploratory use of the holdout constrain the inference.

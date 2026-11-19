@@ -74,7 +74,7 @@ def main(argv=None):
                         help="Fixed initializations/candidate; architecture fitness averages their metrics.")
     parser.add_argument("--repeats", type=int, default=5,
                         help="Independent complete searches; default 5 to measure variability.")
-    parser.add_argument("--timeout", type=float, default=60,
+    parser.add_argument("--timeout", type=float, default=120,
                         help="Seconds/initialization budget, multiplied across each BO worker's evaluations.")
     parser.add_argument("--memory-limit", type=float, default=756)
     parser.add_argument("--min-nodes", type=int, default=3)

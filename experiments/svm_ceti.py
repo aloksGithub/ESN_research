@@ -70,7 +70,8 @@ def main(argv=None):
                   selected_model_fit_segments=int(model["clf"].shape_fit_[0]),
                   pca_components=int(model["pca"].n_components_),
                   qualification="Shared explicit holdout, not the recovered paper test IDs. "
-                    "20-frame runs change only temporal representation; full mode keeps the paper's 40-subject pool.")
+                    f"{args.frames}-frame runs use the requested temporal representation; "
+                    "full mode keeps the paper's 40-subject pool.")
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     with (output / "predictions.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)
