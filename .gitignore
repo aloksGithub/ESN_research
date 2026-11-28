@@ -134,3 +134,12 @@ pat_test
 
 # Raw and processed external CeTI-Locomotion data (at any folder depth).
 CeTI-Locomotion/
+
+# External CeTI-Age-Kinematics dataset.
+/data/ceti_age_dataset/
+
+# CeTI-Age BO checkpoints and reports (the experiment script is tracked).
+/results/ceti_age_bo/
+
+# CeTI-Age ESNAS checkpoints and reports.
+/results/esnas_ceti_age/

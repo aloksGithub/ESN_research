@@ -26,6 +26,9 @@ class ESN_BO:
         seedModel,
         n_jobs=3,
         saveLocation=None,
+        random_state=1,
+        probe_seed=False,
+        verbose=2,
     ):
         self.experimentData = experimentData
         self.evalParams = evalParams
@@ -35,6 +38,9 @@ class ESN_BO:
         self.seedModel = seedModel
         self.n_jobs = n_jobs
         self.saveLocation = saveLocation if saveLocation is not None else "temp"
+        self.random_state = random_state
+        self.probe_seed = probe_seed
+        self.verbose = verbose
 
         self.pbounds = {}
         self.isInt = {}
@@ -139,10 +145,12 @@ class ESN_BO:
         optimizer = BayesianOptimization(
             f=self.black_box,
             pbounds=self.pbounds,
-            random_state=1,
+            random_state=self.random_state,
             allow_duplicate_points=True,
+            verbose=self.verbose,
         )
-        # optimizer.probe(params=self.defaultParams)
+        if self.probe_seed:
+            optimizer.probe(params=self.defaultParams)
         optimizer.maximize(
             init_points=self.n_rand,
             n_iter=self.iterations,
