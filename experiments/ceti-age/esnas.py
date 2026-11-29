@@ -31,7 +31,7 @@ import reservoirpy as rpy
 
 rpy.verbosity(0)
 
-from data import (DEFAULT_DATA_ROOT, DEFAULT_SPLIT_PATH, TASK_SETS,
+from data import (DEFAULT_DATA_ROOT, DEFAULT_SPLIT_PATH, FEATURE_SETS, TASK_SETS,
                   as_experiment_data, load_test, prepare_data)
 from metrics import SegmentMetric, evaluate_selected
 from search import CetiAgeESNAS
@@ -65,6 +65,8 @@ def main():
     parser.add_argument("--frames", type=int, default=20)
     parser.add_argument("--task-set", choices=tuple(TASK_SETS), default="reaching4",
                         help="reaching4 uses prepared repetitions; all30 uses one raw recording per example.")
+    parser.add_argument("--feature-set", choices=FEATURE_SETS, default="all",
+                        help="Input motion representation; default is all 102 raw channels.")
     parser.add_argument("--warmup", type=int, default=3)
     parser.add_argument("--population", type=int, default=20)
     parser.add_argument("--generations", type=int, default=5,
@@ -94,6 +96,8 @@ def main():
         parser.error("Smoke tests cannot evaluate held-out test subjects.")
     if args.evaluate_test is None:
         args.evaluate_test = not args.smoke_test
+    if args.task_set == "all30" and args.feature_set == "hand3":
+        parser.error("hand3 is available only with --task-set reaching4.")
     if args.memory_limit is None:
         args.memory_limit = 128 if args.task_set == "reaching4" else 320
     if args.smoke_test:
@@ -116,7 +120,7 @@ def main():
               for key, value in vars(args).items()}
     bo_evaluations = 1 + args.bo_init + args.bo_iter
     nominal_architectures = args.population * (args.generations + 1)
-    config.update(feature_set="all", split_seed=SPLIT_SEED,
+    config.update(split_seed=SPLIT_SEED,
                   topology="ESNAS GA + Bayesian parameter search",
                   bo_evaluations_per_architecture=bo_evaluations,
                   nominal_architectures=nominal_architectures,
@@ -126,13 +130,14 @@ def main():
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 
     arrays, metadata = prepare_data(data_root=args.data_root, split_path=args.split_manifest,
-                                    frames=args.frames, feature_set="all",
+                                    frames=args.frames, feature_set=args.feature_set,
                                     seed=SPLIT_SEED, scale=True, task_set=args.task_set)
     classes = len(metadata["class_names"])
     data = as_experiment_data(arrays, classes)
     config["class_names"] = metadata["class_names"]
     data_summary = {
-        "task_set": args.task_set, "class_names": metadata["class_names"],
+        "task_set": args.task_set, "feature_set": args.feature_set,
+        "class_names": metadata["class_names"],
         "train_shape": metadata["train_shape"],
         "validation_shape": metadata["validation_shape"],
         "held_out_test_segments_in_inventory": len(metadata["test_records"]),
@@ -147,7 +152,8 @@ def main():
     }
     (output / "data.json").write_text(json.dumps(data_summary, indent=2) + "\n", encoding="utf-8")
     print(f"ESNAS: train {data.trainX.shape}, validation {data.valX.shape}; "
-          f"{args.frames} frames/segment; {classes} tasks; n_jobs={args.n_jobs}; "
+          f"{args.frames} frames/segment; {classes} tasks; feature_set={args.feature_set}; "
+          f"n_jobs={args.n_jobs}; "
           f"nominal fit slots={config['nominal_fit_slots']}", flush=True)
 
     random.seed(args.seed)

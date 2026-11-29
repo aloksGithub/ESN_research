@@ -29,6 +29,23 @@ calibration `c01` and has more recordings for some tasks, notably door tasks;
 macro-F1 weights classes equally. Scores between task sets reflect different
 example definitions as well as different numbers of classes.
 
+Both runners accept `--feature-set`. The default `all` preserves the raw
+102-channel comparison. For an engineered three-channel input motivated by
+the earlier feature probe, use:
+
+```powershell
+python experiments/ceti-age/bo.py --feature-set hand_relative_shoulder
+python experiments/ceti-age/esnas.py --feature-set hand_relative_shoulder
+```
+
+Other choices are `hand_relative_pelvis`, `right_arm_from_start`, `right_arm`,
+`right_positions`, `hand_raw`, `positions`, `angles`, and the processed `hand3` input for
+`reaching4` only. The same representation is used for training, validation,
+and final test; derived differences are computed before scaling, and scaling
+uses training data only. The selected feature set and its column names are
+saved in each run's configuration and data summary. Each feature set is a
+separate exploratory comparison; the existing raw-input runs used `all`.
+
 ```powershell
 python experiments/ceti-age/bo.py --task-set all30
 python experiments/ceti-age/esnas.py --task-set all30
@@ -82,9 +99,10 @@ python experiments/ceti-age/bo.py --random-points 0 --iterations 0 --num-evals 3
 python experiments/ceti-age/esnas.py
 ```
 
-ESNAS uses the **same selected task set, saved 20/6/6 subject split, 20 frames ×
-102 raw input columns, train-only max-absolute scaling, 3-frame washout, and
-segment-level macro-F1** as BO. With the default task set, both experiments
+ESNAS uses the same selected task set, saved 20/6/6 subject split, 20 frames,
+train-only max-absolute scaling, 3-frame washout, and segment-level macro-F1
+as BO. Both default to 102 raw input columns; `--feature-set` changes the
+input representation in either runner. With the default task set, both experiments
 train on 394 segments, select on 120 validation segments, and leave the 119
 held-out test segments for final evaluation after model selection. They use
 the same three predetermined reservoir seeds per candidate and keep the first

@@ -12,11 +12,21 @@ repetition boundaries. The same subject split is used in both modes. These
 are different example definitions, so scores across the two modes are not a
 controlled comparison of task count alone.
 
-Both experiment runners use all 102 raw motion channels, excluding the
-timestamp, resampled to 20 frames per example by default. `positions` and
-`angles` each select 51 channels. The four-task loader can also use the
-author's three-channel processed right-hand data (`hand3`). Raw recordings
-with repeated timestamps are interpolated using their last row at that time.
+Both experiment runners default to all 102 raw motion channels, excluding the
+timestamp, resampled to 20 frames per example. `feature_set` also accepts:
+
+| Value | Per-frame input |
+| --- | --- |
+| `positions`, `angles` | The corresponding 51 raw channels. |
+| `right_arm`, `right_positions` | Right upper-body channels, with or without angles. |
+| `hand_raw` | Right-hand XYZ from the raw recording (3 channels; useful control for relative hand inputs). |
+| `hand_relative_shoulder` | Right-hand XYZ minus right-shoulder XYZ (3 channels). |
+| `hand_relative_pelvis` | Right-hand XYZ minus pelvis XYZ (3 channels). |
+| `right_arm_from_start` | Right upper-body channels minus their first frame in each example. |
+| `hand3` | Author's processed right-hand XYZ (3 channels; `reaching4` only). |
+
+The engineered differences are computed before scaling. Raw recordings with
+repeated timestamps are interpolated using their last row at that time.
 
 Experiment scripts import `data.py` and call `prepare_data()` directly. It
 uses the saved, age-stratified 20/6/6 subject split in
@@ -33,7 +43,8 @@ sys.path.insert(0, str(Path("ceti-age").resolve()))
 from data import (DEFAULT_DATA_ROOT, prepare_data, as_esnas_arrays,
                   as_experiment_data, as_svm_arrays, load_test)
 
-arrays, info = prepare_data(task_set="reaching4")
+arrays, info = prepare_data(task_set="reaching4",
+                            feature_set="hand_relative_shoulder")
 classes = len(info["class_names"])
 train_x, train_y = as_esnas_arrays(arrays["train_x"], arrays["train_y"], classes)
 val_x, val_y = as_esnas_arrays(arrays["val_x"], arrays["val_y"], classes)

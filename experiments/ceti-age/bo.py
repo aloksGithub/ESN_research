@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / "ceti-age"))
 import numpy as np
 import reservoirpy as rpy
 from ceti.models import construct_sequence_model, fit_sequences
-from data import (DEFAULT_DATA_ROOT, DEFAULT_SPLIT_PATH, TASK_SETS,
+from data import (DEFAULT_DATA_ROOT, DEFAULT_SPLIT_PATH, FEATURE_SETS, TASK_SETS,
                   as_esnas_arrays, load_test, prepare_data)
 from metrics import SegmentMetric, evaluate_selected, predict_scores
 from src.algorithms.ESN_BO import ESN_BO
@@ -37,7 +37,6 @@ from src.parallel_processing import executeParallelBatch
 
 
 SPLIT_SEED = 1234123123
-FEATURE_SET = "all"
 DEFAULT_BOUNDS = {
     "1_units": (32, 512),
     "1_lr": (0.2, 1.0),
@@ -138,9 +137,10 @@ class CetiAgeBO(ESN_BO):
         return errors
 
 
-def prepare_inputs(data_root, split_manifest, frames, task_set="reaching4"):
+def prepare_inputs(data_root, split_manifest, frames, task_set="reaching4",
+                   feature_set="all"):
     arrays, metadata = prepare_data(data_root=data_root, split_path=split_manifest,
-                                    frames=frames, feature_set=FEATURE_SET,
+                                    frames=frames, feature_set=feature_set,
                                     seed=SPLIT_SEED, scale=True, task_set=task_set)
     classes = len(metadata["class_names"])
     train_flat, train_y = as_esnas_arrays(arrays["train_x"], arrays["train_y"], classes)
@@ -159,6 +159,8 @@ def main():
     parser.add_argument("--frames", type=int, default=20)
     parser.add_argument("--task-set", choices=tuple(TASK_SETS), default="reaching4",
                         help="reaching4 uses prepared repetitions; all30 uses one raw recording per example.")
+    parser.add_argument("--feature-set", choices=FEATURE_SETS, default="all",
+                        help="Input motion representation; default is all 102 raw channels.")
     parser.add_argument("--warmup", type=int, default=3)
     parser.add_argument("--random-points", type=int, default=9,
                         help="Random BO proposals after one seed-model probe.")
@@ -181,6 +183,8 @@ def main():
         parser.error("Smoke tests cannot evaluate held-out test subjects.")
     if args.evaluate_test is None:
         args.evaluate_test = not args.smoke_test
+    if args.task_set == "all30" and args.feature_set == "hand3":
+        parser.error("hand3 is available only with --task-set reaching4.")
     if args.smoke_test:
         args.random_points, args.iterations = 1, 1
         args.num_evals, args.n_jobs = 1, 1
@@ -197,7 +201,7 @@ def main():
               for key, value in vars(args).items()}
     bounds = dict(DEFAULT_BOUNDS, **{"1_units": (args.min_units, args.max_units)})
     seed_units = min(max(328, args.min_units), args.max_units)
-    config.update(topology="Input -> Reservoir -> Ridge", feature_set=FEATURE_SET,
+    config.update(topology="Input -> Reservoir -> Ridge",
                   split_seed=SPLIT_SEED, bounds=bounds,
                   seed_model={"units": seed_units, "lr": 0.65, "sr": 0.4,
                               "input_connectivity": 0.05, "rc_connectivity": 0.5,
@@ -208,12 +212,14 @@ def main():
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 
     data, val_labels, metadata = prepare_inputs(
-        args.data_root, args.split_manifest, args.frames, args.task_set)
+        args.data_root, args.split_manifest, args.frames, args.task_set,
+        args.feature_set)
     classes = len(metadata["class_names"])
     config["class_names"] = metadata["class_names"]
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     data_summary = {
-        "task_set": args.task_set, "class_names": metadata["class_names"],
+        "task_set": args.task_set, "feature_set": args.feature_set,
+        "class_names": metadata["class_names"],
         "train_segments": len(metadata["train_records"]),
         "validation_segments": len(metadata["validation_records"]),
         "held_out_test_segments_in_inventory": len(metadata["test_records"]),
@@ -227,7 +233,8 @@ def main():
     }
     (output / "data.json").write_text(json.dumps(data_summary, indent=2) + "\n", encoding="utf-8")
     print(f"BO: train {data.trainX.shape}, validation {data.valX.shape}; "
-          f"{args.frames} frames/segment; {classes} tasks; candidates={config['candidate_count']}; "
+          f"{args.frames} frames/segment; {classes} tasks; feature_set={args.feature_set}; "
+          f"candidates={config['candidate_count']}; "
           f"fit slots={config['scheduled_fit_slots']}", flush=True)
 
     architecture = {

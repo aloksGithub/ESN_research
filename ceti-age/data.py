@@ -24,6 +24,10 @@ ALL_CLASS_NAMES = (
     "s01", "u01", *(f"w{index:02d}" for index in range(1, 5)),
 )
 TASK_SETS = {"reaching4": CLASS_NAMES, "all30": ALL_CLASS_NAMES}
+FEATURE_SETS = (
+    "all", "positions", "angles", "hand3", "hand_raw", "right_arm", "right_positions",
+    "hand_relative_shoulder", "hand_relative_pelvis", "right_arm_from_start",
+)
 SOURCE_FRAMES = 100
 DEFAULT_DATA_ROOT = (Path(__file__).resolve().parents[1] / "data" / "ceti_age_dataset" /
                      "ceti-age-kinematics" / "ceti-age-kinematics")
@@ -146,7 +150,36 @@ def _feature_columns(header, feature_set):
         return [column for column in motion if "_position_" in column]
     if feature_set == "angles":
         return [column for column in motion if "_position_" not in column]
-    raise ValueError("feature_set must be hand3, all, positions, or angles")
+    if feature_set == "hand_raw":
+        return [f"RightHand_position_{axis}" for axis in "xyz"]
+    if feature_set in ("right_arm", "right_positions", "right_arm_from_start"):
+        right = [column for column in motion if column.startswith("Right")
+                 and not any(part in column for part in
+                             ("Leg", "Hip", "Foot", "Knee", "Ankle"))]
+        if feature_set == "right_positions":
+            return [column for column in right if "_position_" in column]
+        return right
+    if feature_set in ("hand_relative_shoulder", "hand_relative_pelvis"):
+        reference = "RightShoulder" if feature_set == "hand_relative_shoulder" else "Pelvis"
+        selected = [f"{joint}_position_{axis}"
+                    for joint in ("RightHand", reference) for axis in "xyz"]
+        if any(column not in motion for column in selected):
+            raise ValueError(f"Missing hand or {reference} position columns")
+        return selected
+    raise ValueError(f"Unsupported raw feature set: {feature_set}")
+
+
+def _transform_features(sample, source_columns, feature_set):
+    """Derive sequence features before train-only scaling."""
+    if feature_set in ("hand_relative_shoulder", "hand_relative_pelvis"):
+        reference = "RightShoulder" if feature_set == "hand_relative_shoulder" else "Pelvis"
+        hand = [source_columns.index(f"RightHand_position_{axis}") for axis in "xyz"]
+        origin = [source_columns.index(f"{reference}_position_{axis}") for axis in "xyz"]
+        return (sample[:, hand] - sample[:, origin],
+                [f"RightHand_relative_{reference}_{axis}" for axis in "xyz"])
+    if feature_set == "right_arm_from_start":
+        return sample - sample[:1], [f"{column}_from_start" for column in source_columns]
+    return sample, source_columns
 
 
 def _resample(values, old_times, frames):
@@ -235,7 +268,8 @@ def _load_records(root, records, frames, feature_set, expected_columns=None,
         record = entries[0][1]
         if task_set == "all30":
             raw = root / record["path"]
-            sample, header = _resample_full_recording(raw, frames, feature_set)
+            sample, source_columns = _resample_full_recording(raw, frames, feature_set)
+            sample, header = _transform_features(sample, source_columns, feature_set)
             if len(entries) != 1:
                 raise ValueError(f"Repeated raw recording in inventory: {raw}")
             samples[entries[0][0]] = sample
@@ -271,8 +305,9 @@ def _load_records(root, records, frames, feature_set, expected_columns=None,
                 if end >= len(values):
                     raise ValueError(f"Boundary outside source motion in {peaks}")
                 part = values[start:end + 1]
-                samples[output_index] = _resample(part[:, selected_indices], part[:, 0], frames)
-            header = selected
+                segment = _resample(part[:, selected_indices], part[:, 0], frames)
+                samples[output_index], header = _transform_features(
+                    segment, selected, feature_set)
         if columns is None:
             columns = header
         if header != columns:
@@ -301,7 +336,7 @@ def prepare_data(data_root=DEFAULT_DATA_ROOT, split_path=DEFAULT_SPLIT_PATH,
     each feature is divided by its training-only maximum absolute value.
     Use ``scale=False`` for a CV baseline that fits its scaler inside each fold.
     """
-    if frames < 2 or feature_set not in ("hand3", "all", "positions", "angles"):
+    if frames < 2 or feature_set not in FEATURE_SETS:
         raise ValueError("Require frames >= 2 and a supported feature set")
     if task_set not in TASK_SETS or (task_set == "all30" and feature_set == "hand3"):
         raise ValueError("Use reaching4 or all30; hand3 is available only for reaching4")
