@@ -58,10 +58,10 @@ The random-search comparator should use exactly these topology, bounds,
 preprocessing, seeds, and fit budget. Defaults are exploratory; freeze them
 before a formal comparison. Results, configuration, candidate trace, and the
 optimizer checkpoint go to `results/ceti_age_bo/<timestamp>/`, which is
-ignored by Git. No test recordings are read by default. After the search
-protocol is frozen, `--evaluate-test` evaluates the selected model once on
-the six held-out test subjects. `--seed` changes the BO random stream and
-reservoir seeds without changing the saved subject split.
+ignored by Git. Full runs evaluate the selected model once on the six held-out
+test subjects after BO selection and print test macro-F1. Use
+`--no-evaluate-test` to leave test recordings unread. `--seed` changes the BO
+random stream and reservoir seeds without changing the saved subject split.
 
 For a quick check of the whole search path without touching test data:
 
@@ -86,17 +86,19 @@ ESNAS uses the **same selected task set, saved 20/6/6 subject split, 20 frames �
 102 raw input columns, train-only max-absolute scaling, 3-frame washout, and
 segment-level macro-F1** as BO. With the default task set, both experiments
 train on 394 segments, select on 120 validation segments, and leave the 119
-held-out test segments unread unless `--evaluate-test` is supplied. They use the same three
-predetermined reservoir seeds per candidate and keep the first seed's model.
+held-out test segments for final evaluation after model selection. They use
+the same three predetermined reservoir seeds per candidate and keep the first
+seed's model.
 
 The default ESNAS search seeds one Reservoir → Ridge architecture and lets
 the GA search one or two intermediate nodes with the repository's full
-main-branch node grammar. It uses a 20-member population, two generations
+main-branch node grammar. It uses a 20-member population, five generations
 after the initial population, and one initial probe plus four Bayesian
 proposals per architecture. With three reservoir initializations per probe,
-this is **300 nominal fit slots** (20 × 3 × 5 × 3), comparable to the BO
-runner's 300 scheduled fits. A stagnation reset can add work, so the report
-records the actual count. The estimated per-architecture memory limit defaults
+this is **1,800 nominal fit slots** (20 × 6 rounds × 5 probes × 3 seeds).
+This exploratory ESNAS default exceeds the BO runner's 300 scheduled fits.
+A stagnation reset can add work, so the report records the actual count.
+The estimated per-architecture memory limit defaults
 to 128 MB for `reaching4` and 320 MB for `all30`, so the 328-unit seed model
 fits both datasets. It does not cap total pool memory. `--timeout 60` allows 60 seconds per
 initialization; the architecture-worker deadline scales with all five BO
@@ -108,6 +110,8 @@ run sequentially. Generations are also sequential because each depends on
 the previous population. Results and checkpoint go to
 `results/esnas_ceti_age/<timestamp>/`, ignored by Git. This runner performs
 one search; repeat it with distinct `--seed` values to assess variability.
+Full runs print the selected model's held-out test macro-F1 and save the full
+test metrics in `report.json`; use `--no-evaluate-test` to skip that step.
 
 A bounded two-worker smoke check of the full GA/evaluation path is:
 

@@ -111,7 +111,14 @@ do not infer test performance from validation alone.
 | O2 | Bayesian optimization, fixed topology | 20 × 102 raw channels | Seed probe + 9 random + 90 BO = 300 fit slots/run; repeats to decide | — | — | — | Runner ready; full search pending |
 | O3 | Random architecture search | 20 × 102 | Pilot, then 300 fits × 3 searches | — | — | — | Planned |
 | O4 | GA-only architecture search | 20 × 102 | Pilot, then 300 fits × 3 searches | — | — | — | Planned |
-| O5 | ESNAS (GA + BO) | 20 × 102 raw channels | 20 population × 3 rounds × 5 BO probes × 3 seeds = 300 nominal fit slots | — | — | — | Runner ready; full search pending |
+| O5a | ESNAS (GA + BO), two-generation pilot | 20 × 102 raw channels | 20 population × 3 rounds × 5 BO probes × 3 seeds = 900 nominal fit slots | 0.5812 mean across seeds; 0.5350 selected seed | — | Not fully captured | User-reported terminal output; no test evaluation |
+| O5b | ESNAS (GA + BO), expanded search | 20 × 102 raw channels | 20 population × 6 rounds × 5 BO probes × 3 seeds = 1,800 nominal fit slots; matched-budget comparison remains 300 | — | — | — | Runner ready; full search pending |
+
+The O5a terminal output reported 22% failure in each of the two offspring
+generations. The selected model was not evaluated on the held-out test set.
+The runner now defaults to five generations and evaluates the selected model
+on test subjects after validation-based selection. These expanded searches
+are exploratory and use a larger fit budget than O2.
 
 ## 2026-11-23 — D0, B1, B2 quick probe
 

@@ -1,7 +1,8 @@
 """ESNAS architecture search on four CeTI-Age reaching tasks.
 
 Run from the repository root with ``python experiments/ceti-age/esnas.py``.
-Only ``--evaluate-test`` reads the held-out test subjects.
+Full runs evaluate the selected model on held-out test subjects after search.
+Use ``--no-evaluate-test`` to skip that final evaluation.
 """
 
 import os
@@ -66,7 +67,7 @@ def main():
                         help="reaching4 uses prepared repetitions; all30 uses one raw recording per example.")
     parser.add_argument("--warmup", type=int, default=3)
     parser.add_argument("--population", type=int, default=20)
-    parser.add_argument("--generations", type=int, default=2,
+    parser.add_argument("--generations", type=int, default=5,
                         help="GA generations after the initial population.")
     parser.add_argument("--bo-init", type=int, default=0)
     parser.add_argument("--bo-iter", type=int, default=4,
@@ -83,11 +84,16 @@ def main():
                         help="Minimum intermediate nodes, excluding input and final readout.")
     parser.add_argument("--max-nodes", type=int, default=2,
                         help="Maximum intermediate nodes, excluding input and final readout.")
-    parser.add_argument("--evaluate-test", action="store_true",
-                        help="Evaluate the selected model once on held-out test subjects.")
+    parser.add_argument("--evaluate-test", action=argparse.BooleanOptionalAction,
+                        default=None,
+                        help="Evaluate the selected model once on held-out test subjects (default for full runs).")
     parser.add_argument("--smoke-test", action="store_true",
                         help="Eight small fits across two workers; no held-out test.")
     args = parser.parse_args()
+    if args.smoke_test and args.evaluate_test is True:
+        parser.error("Smoke tests cannot evaluate held-out test subjects.")
+    if args.evaluate_test is None:
+        args.evaluate_test = not args.smoke_test
     if args.memory_limit is None:
         args.memory_limit = 128 if args.task_set == "reaching4" else 320
     if args.smoke_test:
@@ -102,9 +108,6 @@ def main():
             args.memory_limit <= 0 or args.min_nodes < 1 or
             args.max_nodes < args.min_nodes):
         parser.error("Invalid frame, worker, GA, BO, timeout, or architecture bounds.")
-    if args.smoke_test and args.evaluate_test:
-        parser.error("Smoke tests cannot evaluate held-out test subjects.")
-
     rpy.verbosity(0)
     output = args.output_dir or (ROOT / "results" / "esnas_ceti_age" /
                                  datetime.now().strftime("%Y%m%d_%H%M%S_%f"))

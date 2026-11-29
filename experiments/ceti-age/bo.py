@@ -1,7 +1,8 @@
 """Fixed-topology Bayesian optimization for four CeTI-Age reaching tasks.
 
 Run from the repository root with ``python experiments/ceti-age/bo.py``.
-The held-out test subjects are read only when ``--evaluate-test`` is supplied.
+Full runs evaluate the selected model on held-out test subjects after search.
+Use ``--no-evaluate-test`` to skip that final evaluation.
 """
 
 import os
@@ -170,11 +171,16 @@ def main():
                         help="Seconds per parallel batch of initializations.")
     parser.add_argument("--min-units", type=int, default=32)
     parser.add_argument("--max-units", type=int, default=512)
-    parser.add_argument("--evaluate-test", action="store_true",
-                        help="Load held-out test subjects once after BO selection.")
+    parser.add_argument("--evaluate-test", action=argparse.BooleanOptionalAction,
+                        default=None,
+                        help="Load held-out test subjects once after BO selection (default for full runs).")
     parser.add_argument("--smoke-test", action="store_true",
                         help="Three candidates, one initialization; no test evaluation.")
     args = parser.parse_args()
+    if args.smoke_test and args.evaluate_test is True:
+        parser.error("Smoke tests cannot evaluate held-out test subjects.")
+    if args.evaluate_test is None:
+        args.evaluate_test = not args.smoke_test
     if args.smoke_test:
         args.random_points, args.iterations = 1, 1
         args.num_evals, args.n_jobs = 1, 1
@@ -183,9 +189,6 @@ def main():
             args.num_evals < 1 or args.n_jobs < 1 or args.timeout <= 0 or
             args.min_units < 1 or args.max_units <= args.min_units):
         parser.error("Invalid frames, washout, search budget, worker count, timeout, or unit bounds.")
-    if args.smoke_test and args.evaluate_test:
-        parser.error("Smoke tests cannot evaluate held-out test subjects.")
-
     rpy.verbosity(0)
     output = args.output_dir or (ROOT / "results" / "ceti_age_bo" /
                                  datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
