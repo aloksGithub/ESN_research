@@ -1,4 +1,4 @@
-"""Fixed-topology Bayesian optimization for four CeTI-Age reaching tasks.
+"""Fixed-topology Bayesian optimization on CeTI-Age, excluding e and r by default.
 
 Run from the repository root with ``python experiments/ceti-age/bo.py``.
 Full runs evaluate the selected model on held-out test subjects after search.
@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / "ceti-age"))
 import numpy as np
 import reservoirpy as rpy
 from ceti.models import construct_sequence_model, fit_sequences
-from data import (DEFAULT_DATA_ROOT, DEFAULT_SPLIT_PATH, FEATURE_SETS, TASK_SETS,
+from data import (DEFAULT_DATA_ROOT, DEFAULT_SPLIT_PATH, DIFFICULT_TASKS, FEATURE_SETS, TASK_SETS,
                   as_esnas_arrays, load_test, prepare_data)
 from metrics import SegmentMetric, evaluate_selected, predict_scores
 from src.algorithms.ESN_BO import ESN_BO
@@ -138,10 +138,11 @@ class CetiAgeBO(ESN_BO):
 
 
 def prepare_inputs(data_root, split_manifest, frames, task_set="reaching4",
-                   feature_set="all"):
+                   feature_set="all", exclude_tasks=()):
     arrays, metadata = prepare_data(data_root=data_root, split_path=split_manifest,
                                     frames=frames, feature_set=feature_set,
-                                    seed=SPLIT_SEED, scale=True, task_set=task_set)
+                                    seed=SPLIT_SEED, scale=True, task_set=task_set,
+                                    exclude_tasks=exclude_tasks)
     classes = len(metadata["class_names"])
     train_flat, train_y = as_esnas_arrays(arrays["train_x"], arrays["train_y"], classes)
     val_flat, val_y = as_esnas_arrays(arrays["val_x"], arrays["val_y"], classes)
@@ -157,10 +158,10 @@ def main():
     parser.add_argument("--seed", type=int, default=SPLIT_SEED,
                         help="BO and first reservoir-initialization seed; does not change subject split.")
     parser.add_argument("--frames", type=int, default=20)
-    parser.add_argument("--task-set", choices=tuple(TASK_SETS), default="reaching4",
+    parser.add_argument("--task-set", choices=tuple(TASK_SETS), default="all30",
                         help="reaching4 uses prepared repetitions; all30 uses one raw recording per example.")
-    parser.add_argument("--feature-set", choices=FEATURE_SETS, default="all",
-                        help="Input motion representation; default is all 102 raw channels.")
+    parser.add_argument("--feature-set", choices=FEATURE_SETS,
+                        help="Default is temporal bins for all30, raw channels for reaching4.")
     parser.add_argument("--warmup", type=int, default=3)
     parser.add_argument("--random-points", type=int, default=9,
                         help="Random BO proposals after one seed-model probe.")
@@ -179,12 +180,17 @@ def main():
     parser.add_argument("--smoke-test", action="store_true",
                         help="Three candidates, one initialization; no test evaluation.")
     args = parser.parse_args()
+    if args.feature_set is None:
+        args.feature_set = "temporal_bins" if args.task_set == "all30" else "all"
     if args.smoke_test and args.evaluate_test is True:
         parser.error("Smoke tests cannot evaluate held-out test subjects.")
     if args.evaluate_test is None:
         args.evaluate_test = not args.smoke_test
     if args.task_set == "all30" and args.feature_set == "hand3":
         parser.error("hand3 is available only with --task-set reaching4.")
+    if args.task_set == "reaching4" and args.feature_set == "temporal_bins":
+        parser.error("Use another feature set with --task-set reaching4.")
+    excluded_tasks = DIFFICULT_TASKS if args.task_set == "all30" else ()
     if args.smoke_test:
         args.random_points, args.iterations = 1, 1
         args.num_evals, args.n_jobs = 1, 1
@@ -202,23 +208,25 @@ def main():
     bounds = dict(DEFAULT_BOUNDS, **{"1_units": (args.min_units, args.max_units)})
     seed_units = min(max(328, args.min_units), args.max_units)
     config.update(topology="Input -> Reservoir -> Ridge",
+                  excluded_tasks=excluded_tasks,
                   split_seed=SPLIT_SEED, bounds=bounds,
                   seed_model={"units": seed_units, "lr": 0.65, "sr": 0.4,
                               "input_connectivity": 0.05, "rc_connectivity": 0.5,
                               "ridge": 1e-5},
                   candidate_count=1 + args.random_points + args.iterations,
                   scheduled_fit_slots=(1 + args.random_points + args.iterations) * args.num_evals,
-                  selection="Mean four-class segment-level validation macro-F1 across all fixed seeds; every seed must succeed.")
+                  selection="Mean segment-level validation macro-F1 across all fixed seeds; every seed must succeed.")
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 
     data, val_labels, metadata = prepare_inputs(
         args.data_root, args.split_manifest, args.frames, args.task_set,
-        args.feature_set)
+        args.feature_set, excluded_tasks)
     classes = len(metadata["class_names"])
     config["class_names"] = metadata["class_names"]
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     data_summary = {
         "task_set": args.task_set, "feature_set": args.feature_set,
+        "excluded_tasks": metadata["excluded_tasks"],
         "class_names": metadata["class_names"],
         "train_segments": len(metadata["train_records"]),
         "validation_segments": len(metadata["validation_records"]),

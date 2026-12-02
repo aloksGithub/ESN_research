@@ -24,8 +24,12 @@ ALL_CLASS_NAMES = (
     "s01", "u01", *(f"w{index:02d}" for index in range(1, 5)),
 )
 TASK_SETS = {"reaching4": CLASS_NAMES, "all30": ALL_CLASS_NAMES}
+DIFFICULT_TASKS = (
+    *(f"e{index:02d}" for index in range(1, 6)),
+    *(f"r{index:02d}" for index in range(1, 9)),
+)
 FEATURE_SETS = (
-    "all", "positions", "angles", "hand3", "hand_raw", "right_arm", "right_positions",
+    "all", "temporal_bins", "positions", "angles", "hand3", "hand_raw", "right_arm", "right_positions",
     "hand_relative_shoulder", "hand_relative_pelvis", "right_arm_from_start",
 )
 SOURCE_FRAMES = 100
@@ -254,8 +258,31 @@ def _resample_full_recording(path, frames, feature_set):
         return samples, selected
 
 
+def _bin_full_recording(path, bins):
+    """Summarize consecutive equal-count frame bins without dropping source rows."""
+    with path.open(encoding="utf-8-sig") as stream:
+        header = stream.readline().rstrip("\r\n").split("\t")
+        if not header or header[0] != "Timestamp" or len(header) != 103:
+            raise ValueError(f"Unexpected raw motion columns in {path}")
+        values = np.loadtxt(stream, delimiter="\t", ndmin=2)
+    if values.shape[1] != len(header) or not np.isfinite(values).all():
+        raise ValueError(f"Invalid raw motion rows in {path}")
+    times, motion = values[:, 0], values[:, 1:]
+    if len(motion) < 2 * bins or np.any(np.diff(times) < 0) or times[-1] <= times[0]:
+        raise ValueError(f"Invalid timestamps or too few frames for {bins} bins in {path}")
+    boundaries = np.linspace(0, len(motion), bins + 1, dtype=int)
+    sample = np.empty((bins, 3 * motion.shape[1]), dtype=np.float64)
+    for index, (start, end) in enumerate(zip(boundaries[:-1], boundaries[1:])):
+        part = motion[start:end]
+        sample[index] = np.concatenate((part.mean(axis=0), part.std(axis=0),
+                                        np.abs(np.diff(part, axis=0)).mean(axis=0)))
+    columns = [f"{stat}_{column}" for stat in ("mean", "std", "mean_abs_frame_change")
+               for column in header[1:]]
+    return sample, columns
+
+
 def _load_records(root, records, frames, feature_set, expected_columns=None,
-                  task_set="reaching4"):
+                  task_set="reaching4", class_names=None):
     """Read each source file once even when several segments use it."""
     if not records:
         raise ValueError("No segments selected")
@@ -268,8 +295,11 @@ def _load_records(root, records, frames, feature_set, expected_columns=None,
         record = entries[0][1]
         if task_set == "all30":
             raw = root / record["path"]
-            sample, source_columns = _resample_full_recording(raw, frames, feature_set)
-            sample, header = _transform_features(sample, source_columns, feature_set)
+            if feature_set == "temporal_bins":
+                sample, header = _bin_full_recording(raw, frames)
+            else:
+                sample, source_columns = _resample_full_recording(raw, frames, feature_set)
+                sample, header = _transform_features(sample, source_columns, feature_set)
             if len(entries) != 1:
                 raise ValueError(f"Repeated raw recording in inventory: {raw}")
             samples[entries[0][0]] = sample
@@ -315,7 +345,8 @@ def _load_records(root, records, frames, feature_set, expected_columns=None,
     result = np.stack(samples)
     if not np.isfinite(result).all():
         raise ValueError("Non-finite motion values in selected segments")
-    class_names = TASK_SETS[task_set]
+    if class_names is None:
+        class_names = TASK_SETS[task_set]
     labels = np.asarray([class_names.index(record["task"]) for record in records], dtype=np.int64)
     return result, labels, columns
 
@@ -328,33 +359,44 @@ def _scale(train, other):
 
 def prepare_data(data_root=DEFAULT_DATA_ROOT, split_path=DEFAULT_SPLIT_PATH,
                  frames=20, feature_set="all", seed=1234123123, scale=True,
-                 task_set="reaching4"):
+                 task_set="reaching4", exclude_tasks=()):
     """Load train/validation as ``(segments, frames, features)``; leave test unread.
 
     Returns ``(arrays, metadata)``. Arrays contain ``train_x``, ``train_y``,
     ``val_x``, and ``val_y``; labels are integer task indices. With ``scale=True``
     each feature is divided by its training-only maximum absolute value.
     Use ``scale=False`` for a CV baseline that fits its scaler inside each fold.
+    ``exclude_tasks`` filters recordings before loading and remaps class labels.
     """
     if frames < 2 or feature_set not in FEATURE_SETS:
         raise ValueError("Require frames >= 2 and a supported feature set")
-    if task_set not in TASK_SETS or (task_set == "all30" and feature_set == "hand3"):
-        raise ValueError("Use reaching4 or all30; hand3 is available only for reaching4")
+    if (task_set not in TASK_SETS or
+            (task_set == "all30" and feature_set == "hand3") or
+            (task_set == "reaching4" and feature_set == "temporal_bins")):
+        raise ValueError("Invalid task set and feature set combination")
+    excluded = set(exclude_tasks)
+    if excluded - set(TASK_SETS[task_set]):
+        raise ValueError("Excluded tasks must belong to the selected task set")
+    class_names = tuple(name for name in TASK_SETS[task_set] if name not in excluded)
+    if not class_names:
+        raise ValueError("At least one task must remain")
     root = Path(data_root)
     records, groups = inventory(root, task_set)
+    records = [item for item in records if item["task"] in class_names]
     split = subject_split(groups, split_path, seed)
     train = [item for item in records if item["subject"] in split["train"]]
     val = [item for item in records if item["subject"] in split["validation"]]
     train_x, train_y, columns = _load_records(root, train, frames, feature_set,
-                                             task_set=task_set)
+                                             task_set=task_set, class_names=class_names)
     val_x, val_y, _ = _load_records(root, val, frames, feature_set, columns,
-                                   task_set=task_set)
+                                   task_set=task_set, class_names=class_names)
     if scale:
         train_x, val_x, factors = _scale(train_x, val_x)
     else:
         factors = None
     metadata = {
-        "split": split, "class_names": list(TASK_SETS[task_set]), "columns": columns,
+        "split": split, "class_names": list(class_names), "excluded_tasks": sorted(excluded),
+        "columns": columns,
         "feature_set": feature_set, "frames": frames, "task_set": task_set,
         "scale": factors.tolist() if factors is not None else None,
         "train_shape": list(train_x.shape), "validation_shape": list(val_x.shape),
@@ -372,7 +414,8 @@ def load_test(data_root, metadata):
     """Load the held-out subjects only after the search configuration is frozen."""
     test_x, test_y, _ = _load_records(Path(data_root), metadata["test_records"],
                                      metadata["frames"], metadata["feature_set"],
-                                     metadata["columns"], metadata["task_set"])
+                                     metadata["columns"], metadata["task_set"],
+                                     metadata["class_names"])
     if metadata["scale"] is not None:
         test_x = test_x / np.asarray(metadata["scale"])
     return test_x, test_y

@@ -1,4 +1,4 @@
-"""Four-task CeTI-Age evaluator for the repository's ESNAS search."""
+"""CeTI-Age evaluator for the repository's ESNAS search."""
 
 import copy
 
@@ -11,7 +11,7 @@ from metrics import predict_scores
 
 
 class CetiAgeESNAS(CetiESNAS):
-    """Keep ESNAS's GA/BO loop, with four-class segment-aware model fitting."""
+    """Keep ESNAS's GA/BO loop with segment-aware model fitting."""
 
     def evaluateArchitecture(self, individual):
         data = self.experimentData

@@ -1,4 +1,4 @@
-"""ESNAS architecture search on four CeTI-Age reaching tasks.
+"""ESNAS search on CeTI-Age tasks, excluding e and r by default.
 
 Run from the repository root with ``python experiments/ceti-age/esnas.py``.
 Full runs evaluate the selected model on held-out test subjects after search.
@@ -31,7 +31,7 @@ import reservoirpy as rpy
 
 rpy.verbosity(0)
 
-from data import (DEFAULT_DATA_ROOT, DEFAULT_SPLIT_PATH, FEATURE_SETS, TASK_SETS,
+from data import (DEFAULT_DATA_ROOT, DEFAULT_SPLIT_PATH, DIFFICULT_TASKS, FEATURE_SETS, TASK_SETS,
                   as_experiment_data, load_test, prepare_data)
 from metrics import SegmentMetric, evaluate_selected
 from search import CetiAgeESNAS
@@ -63,10 +63,10 @@ def main():
     parser.add_argument("--seed", type=int, default=SPLIT_SEED,
                         help="Search and first reservoir seed; does not change the subject split.")
     parser.add_argument("--frames", type=int, default=20)
-    parser.add_argument("--task-set", choices=tuple(TASK_SETS), default="reaching4",
+    parser.add_argument("--task-set", choices=tuple(TASK_SETS), default="all30",
                         help="reaching4 uses prepared repetitions; all30 uses one raw recording per example.")
-    parser.add_argument("--feature-set", choices=FEATURE_SETS, default="all",
-                        help="Input motion representation; default is all 102 raw channels.")
+    parser.add_argument("--feature-set", choices=FEATURE_SETS,
+                        help="Default is temporal bins for all30, raw channels for reaching4.")
     parser.add_argument("--warmup", type=int, default=3)
     parser.add_argument("--population", type=int, default=20)
     parser.add_argument("--generations", type=int, default=5,
@@ -92,12 +92,17 @@ def main():
     parser.add_argument("--smoke-test", action="store_true",
                         help="Eight small fits across two workers; no held-out test.")
     args = parser.parse_args()
+    if args.feature_set is None:
+        args.feature_set = "temporal_bins" if args.task_set == "all30" else "all"
     if args.smoke_test and args.evaluate_test is True:
         parser.error("Smoke tests cannot evaluate held-out test subjects.")
     if args.evaluate_test is None:
         args.evaluate_test = not args.smoke_test
     if args.task_set == "all30" and args.feature_set == "hand3":
         parser.error("hand3 is available only with --task-set reaching4.")
+    if args.task_set == "reaching4" and args.feature_set == "temporal_bins":
+        parser.error("Use another feature set with --task-set reaching4.")
+    excluded_tasks = DIFFICULT_TASKS if args.task_set == "all30" else ()
     if args.memory_limit is None:
         args.memory_limit = 128 if args.task_set == "reaching4" else 320
     if args.smoke_test:
@@ -121,6 +126,7 @@ def main():
     bo_evaluations = 1 + args.bo_init + args.bo_iter
     nominal_architectures = args.population * (args.generations + 1)
     config.update(split_seed=SPLIT_SEED,
+                  excluded_tasks=excluded_tasks,
                   topology="ESNAS GA + Bayesian parameter search",
                   bo_evaluations_per_architecture=bo_evaluations,
                   nominal_architectures=nominal_architectures,
@@ -131,12 +137,14 @@ def main():
 
     arrays, metadata = prepare_data(data_root=args.data_root, split_path=args.split_manifest,
                                     frames=args.frames, feature_set=args.feature_set,
-                                    seed=SPLIT_SEED, scale=True, task_set=args.task_set)
+                                    seed=SPLIT_SEED, scale=True, task_set=args.task_set,
+                                    exclude_tasks=excluded_tasks)
     classes = len(metadata["class_names"])
     data = as_experiment_data(arrays, classes)
     config["class_names"] = metadata["class_names"]
     data_summary = {
         "task_set": args.task_set, "feature_set": args.feature_set,
+        "excluded_tasks": metadata["excluded_tasks"],
         "class_names": metadata["class_names"],
         "train_shape": metadata["train_shape"],
         "validation_shape": metadata["validation_shape"],
