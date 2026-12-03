@@ -165,8 +165,8 @@ def main():
     parser.add_argument("--warmup", type=int, default=3)
     parser.add_argument("--random-points", type=int, default=9,
                         help="Random BO proposals after one seed-model probe.")
-    parser.add_argument("--iterations", type=int, default=90,
-                        help="Bayesian proposals; defaults give 100 candidates / 300 fit slots.")
+    parser.add_argument("--iterations", type=int, default=290,
+                        help="Bayesian proposals; defaults give 300 candidates / 900 fit slots.")
     parser.add_argument("--num-evals", type=int, default=3)
     parser.add_argument("--n-jobs", type=int, default=3,
                         help="Parallel reservoir initializations per BO candidate.")
@@ -199,6 +199,7 @@ def main():
             args.num_evals < 1 or args.n_jobs < 1 or args.timeout <= 0 or
             args.min_units < 1 or args.max_units <= args.min_units):
         parser.error("Invalid frames, washout, search budget, worker count, timeout, or unit bounds.")
+    run_started = perf_counter()
     rpy.verbosity(0)
     output = args.output_dir or (ROOT / "results" / "ceti_age_bo" /
                                  datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
@@ -218,9 +219,11 @@ def main():
                   selection="Mean segment-level validation macro-F1 across all fixed seeds; every seed must succeed.")
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 
+    load_started = perf_counter()
     data, val_labels, metadata = prepare_inputs(
         args.data_root, args.split_manifest, args.frames, args.task_set,
         args.feature_set, excluded_tasks)
+    data_load_seconds = perf_counter() - load_started
     classes = len(metadata["class_names"])
     config["class_names"] = metadata["class_names"]
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
@@ -296,7 +299,9 @@ def main():
             bo.paramsTested, bo.performances, bo.times, bo.candidate_details))
     ]
     report = {
+        "data_load_seconds": data_load_seconds,
         "search_seconds": search_seconds,
+        "total_seconds": perf_counter() - run_started,
         "candidates_evaluated": len(trace),
         "scheduled_fit_slots": len(trace) * args.num_evals,
         "successful_candidates": sum(item["success"] for item in trace),
@@ -315,6 +320,8 @@ def main():
           f"first-seed validation F1={validation['pooled']['macro_f1']:.4f}", flush=True)
     if test is not None:
         print(f"Held-out test F1={test['pooled']['macro_f1']:.4f}", flush=True)
+    print(f"Timing: data load={data_load_seconds:.1f}s; search={search_seconds:.1f}s; "
+          f"total={report['total_seconds']:.1f}s", flush=True)
     print(f"Results: {output}", flush=True)
 
 

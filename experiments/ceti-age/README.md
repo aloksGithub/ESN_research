@@ -1,140 +1,88 @@
 # CeTI-Age optimization experiments
 
-Run from the repository root in an environment with `requirements.txt`
-installed:
+Run from the repository root with the packages in `requirements.txt` installed.
+The current 17-task comparison uses the saved 20/6/6 subject split. Both scripts
+exclude `e01`–`e05` and `r01`–`r08` in code, leaving 720 training, 216
+validation, and 216 held-out test recordings. Each complete task recording is
+one example, and each model makes one prediction per recording by averaging
+class scores after a three-frame washout. Feature scaling uses training data
+only; the held-out test recordings are loaded after model selection.
 
-```powershell
-python experiments/ceti-age/bo.py
+## Input representation
+
+The current default for `all30` is `--feature-set temporal_bins --frames 20`.
+This splits every recording into 20 consecutive equal-count bins and computes
+the mean, standard deviation, and mean absolute frame-to-frame change of each
+of the 102 motion channels. All source rows contribute, producing **20 × 306**
+input arrays per recording. Specify the feature set explicitly when launching
+a full run:
+
+```bat
+python experiments\ceti-age\esnas.py --task-set all30 --feature-set temporal_bins --frames 20
+python experiments\ceti-age\bo.py --task-set all30 --feature-set temporal_bins --frames 20
 ```
 
-## Fixed-topology BO (`O2`)
+The earlier 2026-12-03 results used `--feature-set all`: **20 × 102** input
+arrays obtained by linear interpolation at evenly spaced timestamps. That
+representation does not summarize all motion within each interval. Both
+scripts retain `--feature-set all` and the other feature choices for separate
+experiments. With `--task-set reaching4`, use a feature set other than
+`temporal_bins`; that mode has four reaching classes and prepared repetitions.
 
-The default fixed-topology BO comparison uses the four reaching tasks. It
-uses the repository's `ESN_BO` optimizer and keeps the architecture
-`Input(102) -> Reservoir -> Ridge(4)` fixed. Each input frame uses all 102
-original motion channels (51 positions and 51 joint angles), without derived
-features or channel selection. Segments are resampled to 20 frames. There are
-394 training segments and 120 validation segments from different subjects.
-One prediction is made per segment by averaging readout scores after a
-3-frame washout. Each original channel is scaled by its training-only maximum
-absolute value; the held-out test data uses those same factors.
+## Search settings and timing
 
-Both runners accept `--task-set all30`. This selects all 30 dataset task
-codes and makes one example from each complete raw recording/run, resampled
-to 20 frames. It yields 979 training, 291 validation, and 293 held-out test
-recordings on the same saved subject split, with 30 output classes. The
-default `--task-set reaching4` keeps the original 394/120/119 prepared
-reaching-repetition examples and four output classes. The `all30` mode includes
-calibration `c01` and has more recordings for some tasks, notably door tasks;
-macro-F1 weights classes equally. Scores between task sets reflect different
-example definitions as well as different numbers of classes.
+BO fixes `Input -> Reservoir -> Ridge`. Its default 328-unit seed probe, nine
+random proposals, and **290 Bayesian proposals** give 300 candidates × three
+predetermined reservoir seeds = **900 scheduled fit slots**. Three
+initializations run concurrently per candidate (`--n-jobs 3`), while
+candidates are proposed sequentially. A candidate fails if any initialization
+fails. Default search bounds are 32–512 units, leak 0.2–1.0, spectral radius
+0.2–1.5, input/recurrent connectivity 0.05–0.5, and Ridge penalty 0–0.001.
 
-Both runners accept `--feature-set`. The default `all` preserves the raw
-102-channel comparison. For an engineered three-channel input motivated by
-the earlier feature probe, use:
+ESNAS seeds a `Reservoir -> Ridge` model and searches one or two intermediate
+nodes from the main-branch grammar. Its 20-member initial population and five
+offspring generations, with one seed probe plus four BO proposals and three
+initializations per architecture, give **1,800 nominal fit slots**. It uses
+20 parallel architecture workers (`--n-jobs 20`); proposals and seeds within
+each worker run sequentially. Stagnation resets can add fit slots. The 320 MB
+memory limit is a per-architecture estimate, not a pool-wide cap.
 
-```powershell
-python experiments/ceti-age/bo.py --feature-set hand_relative_shoulder
-python experiments/ceti-age/esnas.py --feature-set hand_relative_shoulder
+The two `--timeout 60` settings have different enforcement: BO limits each
+parallel batch of three initializations to 60 seconds; ESNAS limits the whole
+architecture worker to 60 × 3 × 5 = 900 seconds. This matters if fits time out.
+
+Both scripts print data-loading, search, and total wall time at completion and
+save these values in `report.json`. The **search** timer excludes data loading
+and final validation/test scoring, so use it for the most direct runtime
+comparison. BO's candidate trace records best validation F1 versus elapsed
+search time after each candidate. ESNAS records the same after each population
+evaluation batch in `search_progress`. Compare progress against time as well
+as final test F1, and report actual fit slots and failures. Their model spaces
+and nominal fit counts still differ, so time matching alone does not isolate
+the optimizer.
+
+After both runs finish, compare their reports with:
+
+```bat
+python experiments\ceti-age\compare_runs.py results\esnas_ceti_age\ESNAS_RUN_FOLDER results\ceti_age_bo\BO_RUN_FOLDER
 ```
 
-Other choices are `hand_relative_pelvis`, `right_arm_from_start`, `right_arm`,
-`right_positions`, `hand_raw`, `positions`, `angles`, and the processed `hand3` input for
-`reaching4` only. The same representation is used for training, validation,
-and final test; derived differences are computed before scaling, and scaling
-uses training data only. The selected feature set and its column names are
-saved in each run's configuration and data summary. Each feature set is a
-separate exploratory comparison; the existing raw-input runs used `all`.
+The reader checks that task classes, feature set, subject split, and frame
+count match. It prints final search time, total time, fit slots, validation
+and test F1, plus best validation F1 reached by each method at their shared
+elapsed search-time mark. ESNAS's batch checkpoints are coarser than BO's
+candidate checkpoints.
 
-```powershell
-python experiments/ceti-age/bo.py --task-set all30
-python experiments/ceti-age/esnas.py --task-set all30
+Results and checkpoints are written to timestamped directories under
+`results/ceti_age_bo/` and `results/esnas_ceti_age/` (ignored by Git). Use
+`--no-evaluate-test` while refining the search protocol. The default full run
+evaluates the selected model on held-out test subjects once after search.
+`--seed` changes the search and reservoir seeds without changing the saved
+subject split.
+
+For a bounded check without touching test data:
+
+```bat
+python experiments\ceti-age\esnas.py --smoke-test --no-evaluate-test
+python experiments\ceti-age\bo.py --smoke-test --no-evaluate-test
 ```
-
-The default search probes the 328-unit raw-input baseline model, then makes
-9 random and 90 Bayesian proposals: **100 candidates x 3 predetermined
-reservoir initializations = 300 scheduled model fits**. Each candidate's
-fitness is its mean validation macro-F1 across all three seeds. A candidate
-fails if any seed fails or times out. BO proposals are sequential; `--n-jobs`
-controls parallel initialization fits within one proposal. The selected
-model is the first predetermined initialization of the winning candidate,
-not whichever initialization happened to score highest.
-
-The optimized parameters and default bounds are:
-
-| Parameter | Bounds |
-| --- | ---: |
-| Reservoir units | 32–512 (integer) |
-| Leak rate | 0.2–1.0 |
-| Spectral radius | 0.2–1.5 |
-| Input connectivity | 0.05–0.5 |
-| Recurrent connectivity | 0.05–0.5 |
-| Ridge penalty | 0–0.001 |
-
-The random-search comparator should use exactly these topology, bounds,
-preprocessing, seeds, and fit budget. Defaults are exploratory; freeze them
-before a formal comparison. Results, configuration, candidate trace, and the
-optimizer checkpoint go to `results/ceti_age_bo/<timestamp>/`, which is
-ignored by Git. Full runs evaluate the selected model once on the six held-out
-test subjects after BO selection and print test macro-F1. Use
-`--no-evaluate-test` to leave test recordings unread. `--seed` changes the BO
-random stream and reservoir seeds without changing the saved subject split.
-
-For a quick check of the whole search path without touching test data:
-
-```powershell
-python experiments/ceti-age/bo.py --smoke-test --max-units 328
-```
-
-The smoke test uses three candidates and one initialization each. For a
-three-seed check of the seeded model only:
-
-```powershell
-python experiments/ceti-age/bo.py --random-points 0 --iterations 0 --num-evals 3 --n-jobs 3 --max-units 328
-```
-
-## ESNAS architecture search (`O5`)
-
-```powershell
-python experiments/ceti-age/esnas.py
-```
-
-ESNAS uses the same selected task set, saved 20/6/6 subject split, 20 frames,
-train-only max-absolute scaling, 3-frame washout, and segment-level macro-F1
-as BO. Both default to 102 raw input columns; `--feature-set` changes the
-input representation in either runner. With the default task set, both experiments
-train on 394 segments, select on 120 validation segments, and leave the 119
-held-out test segments for final evaluation after model selection. They use
-the same three predetermined reservoir seeds per candidate and keep the first
-seed's model.
-
-The default ESNAS search seeds one Reservoir → Ridge architecture and lets
-the GA search one or two intermediate nodes with the repository's full
-main-branch node grammar. It uses a 20-member population, five generations
-after the initial population, and one initial probe plus four Bayesian
-proposals per architecture. With three reservoir initializations per probe,
-this is **1,800 nominal fit slots** (20 × 6 rounds × 5 probes × 3 seeds).
-This exploratory ESNAS default exceeds the BO runner's 300 scheduled fits.
-A stagnation reset can add work, so the report records the actual count.
-The estimated per-architecture memory limit defaults
-to 128 MB for `reaching4` and 320 MB for `all30`, so the 328-unit seed model
-fits both datasets. It does not cap total pool memory. `--timeout 60` allows 60 seconds per
-initialization; the architecture-worker deadline scales with all five BO
-probes and three seeds.
-
-`--n-jobs 20` runs up to 20 architecture/BO workers concurrently within each
-population. The five BO probes and three initializations inside each worker
-run sequentially. Generations are also sequential because each depends on
-the previous population. Results and checkpoint go to
-`results/esnas_ceti_age/<timestamp>/`, ignored by Git. This runner performs
-one search; repeat it with distinct `--seed` values to assess variability.
-Full runs print the selected model's held-out test macro-F1 and save the full
-test metrics in `report.json`; use `--no-evaluate-test` to skip that step.
-
-A bounded two-worker smoke check of the full GA/evaluation path is:
-
-```powershell
-python experiments/ceti-age/esnas.py --smoke-test
-```
-
-It runs eight small one-seed fits and does not read test data.

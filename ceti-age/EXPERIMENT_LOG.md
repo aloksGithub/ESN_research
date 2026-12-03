@@ -1,7 +1,7 @@
 # CeTI-Age-Kinematics task-recognition experiments
 
-Status: **data preparation, fixed-model baselines, and exploratory feature
-probes complete; optimizer comparisons have not been run**.
+Status: **data preparation, fixed-model baselines, feature probes, and two
+optimizer runs on the reduced 17-task set completed**.
 This file records the fixed protocol, planned comparisons, and measured results.
 Add a run entry and update the results table whenever an experiment finishes.
 
@@ -100,6 +100,8 @@ do not infer test performance from validation alone.
 
 | ID | Experiment | Input | Budget / repeats | Validation macro-F1 | Test macro-F1 | Wall time | Status |
 | --- | --- | --- | --- | ---: | ---: | ---: | --- |
+| R1 | ESNAS, 17 tasks excluding `e`/`r` | 20 interpolated frames × 102 raw channels | 1,800 nominal fit slots; one run | 0.6884 selection mean; 0.6534 selected seed | **0.7145** | Not captured | User-reported completed run |
+| R2 | Fixed-topology BO, same 17 tasks | 20 interpolated frames × 102 raw channels | 300 scheduled fit slots; one run | 0.6779 selection mean; 0.7046 selected seed | **0.6319** | Not captured | User-reported completed run |
 | D0 | Loader and split check | 20 × 102 | 633 segments inventoried | — | — | 3.32 s load | Passed |
 | B1 | Fixed Reservoir → Ridge | 20 × 102 | One seed, no tuning | 0.4811 | — | 0.85 s fit | Validation only |
 | B2 | SVM baseline | 20 × 102 | Default RBF, no tuning | 0.5404 | — | 0.04 s fit | Validation only |
@@ -227,6 +229,131 @@ It does not yet show whether ESNAS can add value over a tuned SVM or fixed
 ESN. The validation subjects have now influenced exploratory choices; freeze
 the next comparison protocol before reading test motion.
 
+## 2026-12-03 — R1/R2, reduced 17-task runs
+
+The user ran ESNAS followed by BO on a separate Windows PC. The supplied
+startup screenshot confirms this command (with the scripts' default
+`--frames 20`):
+
+```bat
+python experiments\ceti-age\esnas.py --task-set all30 --feature-set all && python experiments\ceti-age\bo.py --task-set all30 --feature-set all
+```
+
+Both startup lines report `feature_set=all`, 20 frames, 102 input columns,
+and 17 tasks. Thus both runs used 20 interpolated samples of each raw
+motion channel, **not** the 306-feature temporal-bin statistics in the
+previously suggested command. The full `config.json` and `report.json` files
+are not present in this workspace, so search time, exact attempted-fit
+counts, selected architectures, and per-class metrics have not been verified
+here. Other settings below are the defaults in revision `418278f`.
+
+The startup lines confirm **17 classes**, 14,400 training rows and 4,320
+validation rows at 20 frames per recording, corresponding to 720 training
+and 216 validation recordings. The loader excludes `e01`–`e05` and
+`r01`–`r08` in code. It uses the saved age-stratified 20/6/6 subject split
+(`1234123123`); the held-out partition has 216 recordings. The `all`
+representation scales each of 102 raw channels using training data only.
+The scripts optimize recording-level macro-F1, average scores after a
+3-frame washout, and evaluate the first predetermined initialization of the
+selected model once on the held-out test subjects.
+
+| Run | Selection mean validation macro-F1 | Selected-seed validation macro-F1 | Held-out test macro-F1 | Terminal result directory |
+| --- | ---: | ---: | ---: | --- |
+| R1 ESNAS | 0.6884 | 0.6534 | **0.7145** | `results/esnas_ceti_age/20261203_142014_975819` |
+| R2 BO | 0.6779 | 0.7046 | **0.6319** | `results/ceti_age_bo/20261203_144602_321379` |
+
+Under the committed defaults, both searches use seed `1234123123`, three
+predetermined reservoir initializations per candidate, a 60-second timeout
+per initialization, and one Ridge fit pass. ESNAS uses a 20-member
+population, five offspring generations, one seed probe plus four BO proposals
+per architecture, 1–2 intermediate nodes, 20 architecture workers, and a
+320 MB estimated per-architecture memory limit. Its nominal budget is
+**1,800 fit slots** before any stagnation resets. Its seed architecture is
+`Input(102) -> Reservoir(328, lr=0.65, sr=0.5, input/recurrence connectivity
+0.05/0.5) -> Ridge(17, penalty=1e-5)`. The screenshot confirms five offspring
+generations and a 5% failure rate in generation 5, but not the overall
+attempted-fit count or failure rate.
+
+BO fixed the topology to `Input(102) -> Reservoir -> Ridge(17)` and used a
+seed probe, nine random proposals, and 90 Bayesian proposals: **100
+candidates, 300 scheduled fit slots**, with three concurrent initialization
+workers. Its seed model had 328 units, leak 0.65, spectral radius 0.4,
+input/recurrent connectivity 0.05/0.5, and Ridge penalty `1e-5`. The search
+bounds were 32–512 units, leak 0.2–1.0, spectral radius 0.2–1.5, both
+connectivities 0.05–0.5, and Ridge penalty 0–0.001.
+
+ESNAS's test macro-F1 exceeded BO's by **0.0826** in these two runs on the
+same input representation. Their search budgets and model spaces differ,
+and each method has one search run. The selected-seed validation
+scores rank the methods in the opposite order to their test scores, so the
+observed test gap does not yet establish a stable advantage for ESNAS.
+
+## 2026-12-04 — validation-only design check before repeats
+
+The local code audit confirms that the split is by subject, feature scaling
+uses training data only, both searches score one prediction per recording,
+and each candidate is ranked by mean validation macro-F1 across three fixed
+reservoir seeds. The 17 retained classes are imbalanced in training: some
+have 20 recordings, others 40, and four have 100. Macro-F1 gives classes
+equal weight at evaluation, while the Ridge fit sees more rows from the
+frequent classes.
+
+On the same 720/216-recording, 20-frame, 102-column input, a local
+validation-only check fitted each search's fixed starting architecture at
+seeds `1234123123`, `1234124123`, and `1234125123`:
+
+| Fixed model | Validation macro-F1 by seed | Mean |
+| --- | --- | ---: |
+| ESNAS starting Reservoir(328, sr=0.5) -> Ridge | 0.6511, 0.6657, 0.6357 | 0.6508 |
+| BO starting Reservoir(328, sr=0.4) -> Ridge | 0.6308, 0.6909, 0.6521 | 0.6579 |
+| Untuned RBF SVM(C=1) on flattened, train-scaled input | 0.6200 | 0.6200 |
+
+The ESNAS search improved mean validation F1 by about 0.038 over its fixed
+starting architecture; BO improved by about 0.020 over its own. These are
+validation comparisons on the same subjects used for search, not independent
+generalization estimates. No test data was loaded for this check.
+
+The current ESNAS and BO runs are **not an equal-budget algorithm comparison**:
+1,800 versus 300 nominal fit slots, different model spaces and parameter
+bounds, and different timeout enforcement. BO limits a parallel batch of
+three initializations to 60 seconds; ESNAS limits a whole architecture worker
+containing up to 15 sequential fits to 900 seconds, so its nominal
+`--timeout 60` is not a strict per-fit deadline. ESNAS stagnation resets can
+also raise its actual fit count above 1,800. Repeating the current settings
+can measure search-seed variability, but cannot isolate optimizer quality.
+
+The same six test subjects have already informed protocol discussion. More
+test evaluations on that split should be treated as exploratory robustness
+checks. For a stronger comparison, freeze the task set, input representation,
+split, metric, seed list, and search budget before running; report the
+distribution over search seeds, per-subject test results, actual fit counts,
+timeouts, and wall time. A new outer subject split or nested group validation
+would be needed for a fresh generalization estimate.
+
+## Planned next run — 20 temporal bins, runtime-aware comparison
+
+The next ESNAS and BO runs will use `--task-set all30 --feature-set
+temporal_bins --frames 20`. This retains the same 17 classes and saved
+20/6/6 subject split, but each recording now contributes mean, standard
+deviation, and mean absolute frame-to-frame change for every raw motion
+channel in each of 20 equal-count bins. The input is **20 × 306** and uses
+all original frames rather than 20 interpolated snapshots. These are new
+experiments; the R1/R2 scores above are for `feature_set=all` and should not
+be relabeled as temporal-bin results.
+
+ESNAS keeps its 1,800 nominal fit slots and 20 parallel architecture workers.
+BO now defaults to one seed probe, nine random proposals, and **290 Bayesian
+proposals**: 300 candidates × three initialization seeds = **900 scheduled
+fit slots**, with three parallel initialization workers per candidate. Both
+reports will print and save data-loading, search, and total wall time. BO
+records best validation F1 versus search time after each candidate; ESNAS
+records it after each population evaluation batch. Compare both final scores
+and progress per search minute, alongside actual evaluated/penalized
+proposals and timeouts. The differing model spaces and timeout enforcement
+remain design limits. `experiments/ceti-age/compare_runs.py` checks that the
+two saved reports use matching data and prints their final and shared-time
+comparison. No full run has been started for this protocol here.
+
 ## Run entry template
 
 Copy this block for each completed run. Preserve the exact configuration and
@@ -247,9 +374,6 @@ result path, including failures, so timing and scores can be audited.
 
 ## Implementation still needed
 
-The data loader, split, exploratory probes, and fixed-topology BO runner are
-ready. The BO runner is `experiments/ceti-age/bo.py`; its settings and commands
-are in `experiments/ceti-age/README.md`. The full BO search has not been run.
-The existing CeTI-Locomotion ESNAS evaluator assumes five classes; the
-random-search and architecture-search comparators still need four-class
-sequence evaluation and segment metrics.
+The random-search and GA-only comparators in the original plan have not been
+implemented. R1 and R2 use different search budgets and are exploratory;
+an equal-budget comparison and additional search seeds remain open work.

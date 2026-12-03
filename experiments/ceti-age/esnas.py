@@ -117,6 +117,7 @@ def main():
             args.memory_limit <= 0 or args.min_nodes < 1 or
             args.max_nodes < args.min_nodes):
         parser.error("Invalid frame, worker, GA, BO, timeout, or architecture bounds.")
+    run_started = perf_counter()
     rpy.verbosity(0)
     output = args.output_dir or (ROOT / "results" / "esnas_ceti_age" /
                                  datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
@@ -135,10 +136,12 @@ def main():
                   selected_model="First predetermined initialization of the winning architecture.")
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 
+    load_started = perf_counter()
     arrays, metadata = prepare_data(data_root=args.data_root, split_path=args.split_manifest,
                                     frames=args.frames, feature_set=args.feature_set,
                                     seed=SPLIT_SEED, scale=True, task_set=args.task_set,
                                     exclude_tasks=excluded_tasks)
+    data_load_seconds = perf_counter() - load_started
     classes = len(metadata["class_names"])
     data = as_experiment_data(arrays, classes)
     config["class_names"] = metadata["class_names"]
@@ -195,6 +198,7 @@ def main():
         ridge_passes=1, seed=args.seed,
     )
     started = perf_counter()
+    ga.search_started = started
     ga = ga.run()
     search_seconds = perf_counter() - started
     if ga.bestModel is None:
@@ -212,7 +216,9 @@ def main():
         data_summary["test_contents_loaded"] = True
         (output / "data.json").write_text(json.dumps(data_summary, indent=2) + "\n", encoding="utf-8")
     report = {
+        "data_load_seconds": data_load_seconds,
         "search_seconds": search_seconds,
+        "total_seconds": perf_counter() - run_started,
         "evaluated_proposals": len(ga.fitnesses),
         "scheduled_fit_slots": len(ga.fitnesses) * args.num_evals,
         "penalized_proposals": sum(fitness[0] == evaluation.defaultErrors[0]
@@ -224,6 +230,7 @@ def main():
         "selected_model_validation": validation,
         "held_out_test": test,
         "generation_times": ga.generationTimes,
+        "search_progress": ga.search_progress,
         "model_generation_indices": ga.modelGenerationIndices,
         "trace": [
             {"index": index, "architecture": architecture,
@@ -238,6 +245,8 @@ def main():
           f"first-seed validation F1={validation['pooled']['macro_f1']:.4f}", flush=True)
     if test is not None:
         print(f"Held-out test F1={test['pooled']['macro_f1']:.4f}", flush=True)
+    print(f"Timing: data load={data_load_seconds:.1f}s; search={search_seconds:.1f}s; "
+          f"total={report['total_seconds']:.1f}s", flush=True)
     print(f"Results: {output}", flush=True)
 
 

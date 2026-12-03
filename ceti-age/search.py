@@ -1,6 +1,7 @@
 """CeTI-Age evaluator for the repository's ESNAS search."""
 
 import copy
+from time import perf_counter
 
 import numpy as np
 import reservoirpy as rpy
@@ -12,6 +13,23 @@ from metrics import predict_scores
 
 class CetiAgeESNAS(CetiESNAS):
     """Keep ESNAS's GA/BO loop with segment-aware model fitting."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.search_started = None
+        self.search_progress = []
+
+    def evaluateParallel(self, population):
+        if self.search_started is None:
+            self.search_started = perf_counter()
+        result = super().evaluateParallel(population)
+        self.search_progress.append({
+            "elapsed_search_seconds": perf_counter() - self.search_started,
+            "scheduled_fit_slots_so_far": len(self.fitnesses) * self.evalParams.numEvals,
+            "best_mean_validation_macro_f1_so_far": 1.0 - self.bestFitness[0],
+            "architectures_in_batch": len(population),
+        })
+        return result
 
     def evaluateArchitecture(self, individual):
         data = self.experimentData
