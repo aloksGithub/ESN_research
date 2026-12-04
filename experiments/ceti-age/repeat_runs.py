@@ -1,6 +1,6 @@
-"""Run paired CeTI-Age temporal-bin searches with distinct search seeds.
+"""Run ESNAS, BO, and GA CeTI-Age searches with distinct search seeds.
 
-Use --max-pairs 1 for the full-budget pilot, then --resume the same output
+Use --max-repeats 1 for the full-budget pilot, then --resume the same output
 directory to complete the planned batch. Full runs use 20 ESNAS workers and
 are intended for the larger experiment machine.
 """
@@ -21,19 +21,26 @@ from compare_runs import at_time, progress_points
 ROOT = Path(__file__).resolve().parents[2]
 EXPERIMENT_DIR = Path(__file__).resolve().parent
 DEFAULT_SEED = 1234123123
+METHODS = ("esnas", "bo", "ga")
 PROTOCOL = {"task_set": "all30", "feature_set": "temporal_bins", "frames": 20,
-            "esnas_nominal_fit_slots": 1800, "bo_scheduled_fit_slots": 900}
+            "esnas_nominal_fit_slots": 1800, "bo_scheduled_fit_slots": 900,
+            "ga_nominal_fit_slots": 1800}
 PINNED_FILES = ("ceti-age/data.py", "ceti-age/search.py", "ceti-age/metrics.py",
-                "ceti/models.py", "experiments/ceti-age/esnas.py",
-                "experiments/ceti-age/bo.py", "experiments/ceti-age/compare_runs.py",
+                "ceti-age/ga_search.py", "ceti/models.py",
+                "experiments/ceti-age/esnas.py", "experiments/ceti-age/bo.py",
+                "experiments/ceti-age/ga.py", "experiments/ceti-age/compare_runs.py",
                 "experiments/ceti-age/repeat_runs.py", "src/algorithms/ESN_GA_BO.py",
+                "src/algorithms/ESN_GA.py", "src/algorithms/GA_Base.py",
                 "src/parallel_processing.py")
-FIELDS = ("repeat", "seed", "esnas_test_f1", "bo_test_f1", "test_f1_difference",
+FIELDS = ("repeat", "seed", "esnas_test_f1", "bo_test_f1", "ga_test_f1",
+          "esnas_minus_bo_test_f1", "esnas_minus_ga_test_f1", "ga_minus_bo_test_f1",
           "esnas_selection_validation_f1", "bo_selection_validation_f1",
-          "esnas_search_seconds", "bo_search_seconds", "esnas_fit_slots",
-          "bo_fit_slots", "shared_search_seconds", "esnas_validation_at_shared_time",
-          "bo_validation_at_shared_time", "esnas_penalized_proposals",
-          "bo_timed_out_initializations")
+          "ga_selection_validation_f1", "esnas_search_seconds", "bo_search_seconds",
+          "ga_search_seconds", "esnas_fit_slots", "bo_fit_slots", "ga_fit_slots",
+          "shared_search_seconds", "esnas_validation_at_shared_time",
+          "bo_validation_at_shared_time", "ga_validation_at_shared_time",
+          "esnas_penalized_proposals", "bo_timed_out_initializations",
+          "ga_penalized_proposals")
 
 
 def load_json(path):
@@ -55,10 +62,16 @@ def search_command(method, seed, directory, smoke_test):
                     "--bo-iter", "4", "--num-evals", "3", "--n-jobs", "20",
                     "--timeout", "60", "--memory-limit", "320",
                     "--min-nodes", "1", "--max-nodes", "2"]
-    else:
+    elif method == "bo":
         command += ["--random-points", "9", "--iterations", "290",
                     "--num-evals", "3", "--n-jobs", "3", "--timeout", "60",
                     "--min-units", "32", "--max-units", "512"]
+    elif method == "ga":
+        command += ["--population", "20", "--generations", "29",
+                    "--num-evals", "3", "--n-jobs", "20", "--timeout", "60",
+                    "--memory-limit", "320", "--min-nodes", "1", "--max-nodes", "2"]
+    else:
+        raise ValueError(f"Unknown method: {method}")
     command += ["--smoke-test", "--no-evaluate-test"] if smoke_test else ["--evaluate-test"]
     return command
 
@@ -91,64 +104,64 @@ def run_search(method, seed, directory, smoke_test):
         raise RuntimeError(f"{method} failed (exit {code}); inspect {log_path}")
 
 
-def pair_result(index, seed, pair_dir):
-    reports = {method: load_json(pair_dir / method / "report.json")
-               for method in ("esnas", "bo")}
-    configs = {method: load_json(pair_dir / method / "config.json")
+def repeat_result(index, seed, repeat_dir):
+    reports = {method: load_json(repeat_dir / method / "report.json")
+               for method in METHODS}
+    configs = {method: load_json(repeat_dir / method / "config.json")
                for method in reports}
-    data = {method: load_json(pair_dir / method / "data.json")
+    data = {method: load_json(repeat_dir / method / "data.json")
             for method in reports}
     for method in reports:
         config, summary = configs[method], data[method]
         if (config["seed"] != seed or config["frames"] != 20 or
+                config["task_set"] != "all30" or config["feature_set"] != "temporal_bins" or
+                summary["task_set"] != "all30" or
                 summary["feature_set"] != "temporal_bins" or
                 len(summary["class_names"]) != 17):
-            raise ValueError(f"Unexpected {method} configuration in {pair_dir}")
+            raise ValueError(f"Unexpected {method} configuration in {repeat_dir}")
     for field in ("class_names", "excluded_tasks", "train_subjects",
-                  "validation_subjects", "test_subjects"):
-        if data["esnas"][field] != data["bo"][field]:
-            raise ValueError(f"ESNAS and BO differ on {field} in {pair_dir}")
-    esnas, bo = reports["esnas"], reports["bo"]
-    shared = min(esnas["search_seconds"], bo["search_seconds"])
-    esnas_point = at_time(progress_points("ESNAS", esnas), shared)
-    bo_point = at_time(progress_points("BO", bo), shared)
-    esnas_test = esnas["held_out_test"]
-    bo_test = bo["held_out_test"]
-    esnas_f1 = esnas_test["pooled"]["macro_f1"] if esnas_test else None
-    bo_f1 = bo_test["pooled"]["macro_f1"] if bo_test else None
-    return {
-        "repeat": index, "seed": seed,
-        "esnas_test_f1": esnas_f1, "bo_test_f1": bo_f1,
-        "test_f1_difference": esnas_f1 - bo_f1 if esnas_f1 is not None and bo_f1 is not None else None,
-        "esnas_selection_validation_f1": esnas["selection_mean_validation_macro_f1"],
-        "bo_selection_validation_f1": bo["selection_mean_validation_macro_f1"],
-        "esnas_search_seconds": esnas["search_seconds"],
-        "bo_search_seconds": bo["search_seconds"],
-        "esnas_fit_slots": esnas["scheduled_fit_slots"],
-        "bo_fit_slots": bo["scheduled_fit_slots"],
-        "shared_search_seconds": shared,
-        "esnas_validation_at_shared_time": esnas_point[1] if esnas_point else None,
-        "bo_validation_at_shared_time": bo_point[1] if bo_point else None,
-        "esnas_penalized_proposals": esnas["penalized_proposals"],
-        "bo_timed_out_initializations": bo["timed_out_initializations"],
-    }
+                  "validation_subjects", "test_subjects", "train_shape",
+                  "validation_shape", "input_columns"):
+        if any(data["esnas"][field] != data[method][field] for method in METHODS[1:]):
+            raise ValueError(f"Methods differ on {field} in {repeat_dir}")
+    shared = min(reports[method]["search_seconds"] for method in METHODS)
+    row = {"repeat": index, "seed": seed, "shared_search_seconds": shared}
+    for method in METHODS:
+        report = reports[method]
+        test = report["held_out_test"]
+        row[f"{method}_test_f1"] = test["pooled"]["macro_f1"] if test else None
+        row[f"{method}_selection_validation_f1"] = report["selection_mean_validation_macro_f1"]
+        row[f"{method}_search_seconds"] = report["search_seconds"]
+        row[f"{method}_fit_slots"] = report["scheduled_fit_slots"]
+        points = progress_points(method.upper(), report)
+        point = at_time(points, shared)
+        row[f"{method}_validation_at_shared_time"] = point[1] if point else None
+    for left, right in (("esnas", "bo"), ("esnas", "ga"), ("ga", "bo")):
+        left_f1, right_f1 = row[f"{left}_test_f1"], row[f"{right}_test_f1"]
+        row[f"{left}_minus_{right}_test_f1"] = (
+            left_f1 - right_f1 if left_f1 is not None and right_f1 is not None else None)
+    row["esnas_penalized_proposals"] = reports["esnas"]["penalized_proposals"]
+    row["bo_timed_out_initializations"] = reports["bo"]["timed_out_initializations"]
+    row["ga_penalized_proposals"] = reports["ga"]["penalized_proposals"]
+    return row
 
 
 def write_summary(batch_dir, rows):
-    save_json(batch_dir / "summary.json", {"completed_pairs": len(rows), "runs": rows})
+    save_json(batch_dir / "summary.json", {"completed_repeats": len(rows), "runs": rows})
     with (batch_dir / "summary.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=FIELDS)
         writer.writeheader()
         writer.writerows(rows)
     if not rows:
         return
-    print(f"Completed {len(rows)} pairs; summary: {batch_dir / 'summary.csv'}", flush=True)
-    for key in ("esnas_test_f1", "bo_test_f1", "test_f1_difference"):
+    print(f"Completed {len(rows)} repeats; summary: {batch_dir / 'summary.csv'}", flush=True)
+    for key in ("esnas_test_f1", "bo_test_f1", "ga_test_f1",
+                "esnas_minus_bo_test_f1", "esnas_minus_ga_test_f1", "ga_minus_bo_test_f1"):
         values = [row[key] for row in rows if row[key] is not None]
         if values:
             spread = statistics.stdev(values) if len(values) > 1 else 0.0
             print(f"  {key}: mean={statistics.mean(values):.4f}, SD={spread:.4f}", flush=True)
-    for method in ("esnas", "bo"):
+    for method in METHODS:
         print(f"  {method} mean search time: "
               f"{statistics.mean(row[f'{method}_search_seconds'] for row in rows) / 60:.1f} min",
               flush=True)
@@ -157,27 +170,28 @@ def write_summary(batch_dir, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repeats", type=int, default=10,
-                        help="Planned number of paired runs (default: 10).")
+                        help="Planned number of three-method repeats (default: 10).")
     parser.add_argument("--base-seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--seed-step", type=int, default=10000,
                         help="Keep at least 3000 apart to avoid overlap among three fit seeds.")
     parser.add_argument("--output-dir", type=Path,
                         help="Batch directory; use the same path with --resume.")
-    parser.add_argument("--max-pairs", type=int,
-                        help="Run at most this many pairs now; use 1 for the full-budget pilot.")
+    parser.add_argument("--max-repeats", "--max-pairs", dest="max_repeats", type=int,
+                        help="Run at most this many repeats now; use 1 for the full-budget pilot.")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--smoke-test", action="store_true",
-                        help="Use both scripts' bounded smoke modes without test evaluation.")
+                        help="Use all three scripts' bounded smoke modes without test evaluation.")
     args = parser.parse_args()
-    if args.repeats < 1 or args.seed_step < 3000 or (args.max_pairs is not None and args.max_pairs < 1):
-        parser.error("Require repeats >= 1, seed-step >= 3000, and max-pairs >= 1.")
+    if args.repeats < 1 or args.seed_step < 3000 or (args.max_repeats is not None and args.max_repeats < 1):
+        parser.error("Require repeats >= 1, seed-step >= 3000, and max-repeats >= 1.")
     if args.resume and args.output_dir is None:
         parser.error("--resume requires --output-dir.")
     batch_dir = args.output_dir or (ROOT / "results" / "ceti_age_repeats" /
                                     datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
     batch_dir = batch_dir.resolve()
-    manifest = {"protocol": PROTOCOL, "repeats": args.repeats,
+    manifest = {"format_version": 2, "methods": list(METHODS), "protocol": PROTOCOL,
+                "repeats": args.repeats,
                 "base_seed": args.base_seed, "seed_step": args.seed_step,
                 "seeds": [args.base_seed + args.seed_step * i for i in range(args.repeats)],
                 "smoke_test": args.smoke_test,
@@ -188,16 +202,16 @@ def main():
     print(f"Batch directory: {batch_dir}", flush=True)
     print(f"Protocol: {PROTOCOL}; seeds: {manifest['seeds']}", flush=True)
     if args.dry_run:
-        first_pair = batch_dir / f"repeat_00_seed_{manifest['seeds'][0]}"
-        for method in ("esnas", "bo"):
+        first_repeat = batch_dir / f"repeat_00_seed_{manifest['seeds'][0]}"
+        for method in METHODS:
             print("Example command:", subprocess.list2cmdline(search_command(
-                method, manifest["seeds"][0], first_pair / method, args.smoke_test)))
+                method, manifest["seeds"][0], first_repeat / method, args.smoke_test)))
         return
     if args.resume:
         saved = load_json(batch_dir / "manifest.json")
-        for key in ("protocol", "repeats", "base_seed", "seed_step", "seeds",
+        for key in ("format_version", "methods", "protocol", "repeats", "base_seed", "seed_step", "seeds",
                     "smoke_test", "python", "source_hashes"):
-            if saved[key] != manifest[key]:
+            if saved.get(key) != manifest[key]:
                 raise ValueError(f"Cannot resume: manifest differs on {key}")
     else:
         batch_dir.mkdir(parents=True, exist_ok=False)
@@ -206,18 +220,18 @@ def main():
     rows = []
     completed_now = 0
     for index, seed in enumerate(manifest["seeds"]):
-        pair_dir = batch_dir / f"repeat_{index:02d}_seed_{seed}"
-        if (pair_dir / "esnas" / "report.json").exists() and (pair_dir / "bo" / "report.json").exists():
-            rows.append(pair_result(index, seed, pair_dir))
+        repeat_dir = batch_dir / f"repeat_{index:02d}_seed_{seed}"
+        if all((repeat_dir / method / "report.json").exists() for method in METHODS):
+            rows.append(repeat_result(index, seed, repeat_dir))
             continue
-        if args.max_pairs is not None and completed_now >= args.max_pairs:
+        if args.max_repeats is not None and completed_now >= args.max_repeats:
             break
-        # Alternate order so the first method does not always receive the same
-        # machine-load or thermal conditions.
-        order = ("esnas", "bo") if index % 2 == 0 else ("bo", "esnas")
+        # Rotate order so each method sees each position across repeats.
+        offset = index % len(METHODS)
+        order = METHODS[offset:] + METHODS[:offset]
         for method in order:
-            run_search(method, seed, pair_dir / method, args.smoke_test)
-        rows.append(pair_result(index, seed, pair_dir))
+            run_search(method, seed, repeat_dir / method, args.smoke_test)
+        rows.append(repeat_result(index, seed, repeat_dir))
         completed_now += 1
         write_summary(batch_dir, rows)
     if completed_now == 0:

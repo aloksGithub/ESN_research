@@ -357,12 +357,13 @@ two saved reports use matching data and prints their final and shared-time
 comparison. No full run has been started for this protocol here.
 
 For a high-repeat follow-up, `experiments/ceti-age/repeat_runs.py` now plans
-ten paired temporal-bin searches with distinct base seeds, alternating method
-order and saving a report per run. Run one full-budget pair with
-`--max-pairs 1`, inspect its runtime and failures, then resume the pinned
-batch for the remaining nine. This checks practicality before committing
-the other-PC experiment to the whole batch. Only smoke pairs were run locally;
-no full temporal-bin search or test evaluation was run here.
+ten temporal-bin repeats, each containing ESNAS, BO, and GA-only searches with
+the same base seed. It rotates method order and saves a report per method.
+Run one full-budget repeat with `--max-repeats 1`, inspect runtime and failures,
+then resume the pinned batch for the remaining nine. This checks practicality
+before committing the other-PC experiment to the whole batch. Earlier local
+smoke pairs covered ESNAS and BO; no full temporal-bin search or test
+evaluation was run here.
 
 ## 2026-12-04 — R3/R4, second raw-input run with larger BO budget
 
@@ -426,6 +427,13 @@ result path, including failures, so timing and scores can be audited.
 
 ## Implementation still needed
 
-The random-search and GA-only comparators in the original plan have not been
-implemented. R1 and R2 use different search budgets and are exploratory;
-an equal-budget comparison and additional search seeds remain open work.
+The random-search comparator in the original plan has not been implemented.
+The GA-only runner is now available at `experiments/ceti-age/ga.py` for the
+17-task protocol, but has no completed full run or measured score. Its default
+20-person population, 29 offspring generations, and three initialization
+seeds give 1,800 nominal fit slots, equal to the current ESNAS configuration
+before stagnation resets. Both use the same architecture grammar and
+segment-level evaluator. Compare recorded fit slots, penalties, and wall time
+as well as F1 because the two search strategies can spend their budgets
+differently. R1 and R2 use different search budgets and are exploratory;
+additional search seeds remain open work.

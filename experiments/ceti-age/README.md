@@ -1,7 +1,7 @@
 # CeTI-Age optimization experiments
 
 Run from the repository root with the packages in `requirements.txt` installed.
-The current 17-task comparison uses the saved 20/6/6 subject split. Both scripts
+The current 17-task comparison uses the saved 20/6/6 subject split. The scripts
 exclude `e01`–`e05` and `r01`–`r08` in code, leaving 720 training, 216
 validation, and 216 held-out test recordings. Each complete task recording is
 one example, and each model makes one prediction per recording by averaging
@@ -20,11 +20,12 @@ a full run:
 ```bat
 python experiments\ceti-age\esnas.py --task-set all30 --feature-set temporal_bins --frames 20
 python experiments\ceti-age\bo.py --task-set all30 --feature-set temporal_bins --frames 20
+python experiments\ceti-age\ga.py --task-set all30 --feature-set temporal_bins --frames 20
 ```
 
 The earlier 2026-12-03 results used `--feature-set all`: **20 × 102** input
 arrays obtained by linear interpolation at evenly spaced timestamps. That
-representation does not summarize all motion within each interval. Both
+representation does not summarize all motion within each interval. All three
 scripts retain `--feature-set all` and the other feature choices for separate
 experiments. With `--task-set reaching4`, use a feature set other than
 `temporal_bins`; that mode has four reaching classes and prepared repetitions.
@@ -47,11 +48,24 @@ initializations per architecture, give **1,800 nominal fit slots**. It uses
 each worker run sequentially. Stagnation resets can add fit slots. The 320 MB
 memory limit is a per-architecture estimate, not a pool-wide cap.
 
+GA-only uses the same data, segment-level evaluator, model grammar, seeded
+architecture, three reservoir initializations, 20 architecture workers,
+60-second per-initialization timeout, 320 MB per-architecture limit, and
+one-to-two-intermediate-node range as ESNAS. Its default 20-member population
+and **29 offspring generations** give 20 × 30 × 3 = **1,800 nominal fit slots**,
+matching ESNAS before any stagnation resets. GA changes architecture and node
+parameters by crossover and mutation without Bayesian parameter search. It
+evaluates 600 architectures at one parameter setting each; ESNAS evaluates
+120 architecture proposals at five parameter settings each. This controls
+nominal fit slots and population size, while search time, successful fits,
+timeout culling, and evolutionary trajectory can still differ. The GA report
+is saved under `results/ceti_age_ga/`.
+
 The two `--timeout 60` settings have different enforcement: BO limits each
 parallel batch of three initializations to 60 seconds; ESNAS limits the whole
 architecture worker to 60 × 3 × 5 = 900 seconds. This matters if fits time out.
 
-Both scripts print data-loading, search, and total wall time at completion and
+All three scripts print data-loading, search, and total wall time at completion and
 save these values in `report.json`. The **search** timer excludes data loading
 and final validation/test scoring, so use it for the most direct runtime
 comparison. BO's candidate trace records best validation F1 versus elapsed
@@ -85,25 +99,28 @@ For a bounded check without touching test data:
 ```bat
 python experiments\ceti-age\esnas.py --smoke-test --no-evaluate-test
 python experiments\ceti-age\bo.py --smoke-test --no-evaluate-test
+python experiments\ceti-age\ga.py --smoke-test --no-evaluate-test
 ```
 
-## Paired repeats on the larger experiment PC
+## Repeated ESNAS, BO, and GA searches on the larger experiment PC
 
-`repeat_runs.py` pins the 17-task, 20-bin protocol and both full search
-budgets. It plans ten paired runs by default, using distinct search seeds
-spaced 10,000 apart so their three reservoir seeds do not overlap. It
-alternates whether ESNAS or BO runs first, checks both methods' data settings,
-records source-file hashes, and writes logs plus `summary.csv`/`summary.json`.
-The selected model in each full run is scored on the same held-out subjects;
+`repeat_runs.py` pins the 17-task, 20-bin protocol and all three full search
+budgets (1,800 nominal fit slots for ESNAS and GA, 900 scheduled slots for BO).
+It plans ten repeats by default, using distinct search seeds spaced 10,000
+apart so their three reservoir seeds do not overlap. Each repeat runs all
+three methods, rotates their order, checks their data settings, records source
+file hashes, and writes logs plus `summary.csv`/`summary.json` with scores,
+pairwise score differences, fit slots, and search time. The selected model in
+each full run is scored on the same held-out subjects;
 because this test set has already been inspected, interpret the distribution
 as exploratory robustness evidence.
 
-Run one **full-budget pair** first to verify runtime and failure rates, then
-resume the same batch for the remaining nine pairs:
+Run one **full-budget repeat of all three methods** first to verify runtime and
+failure rates, then resume the same batch for the remaining nine repeats:
 
 ```bat
-python experiments\ceti-age\repeat_runs.py --repeats 10 --max-pairs 1 --output-dir results\ceti_age_repeats\bins20_ten
-python experiments\ceti-age\repeat_runs.py --repeats 10 --resume --output-dir results\ceti_age_repeats\bins20_ten
+python experiments\ceti-age\repeat_runs.py --repeats 10 --max-repeats 1 --output-dir results\ceti_age_repeats\bins20_esnas_bo_ga_ten
+python experiments\ceti-age\repeat_runs.py --repeats 10 --resume --output-dir results\ceti_age_repeats\bins20_esnas_bo_ga_ten
 ```
 
 The runner refuses to overwrite an incomplete run directory and refuses to
@@ -111,3 +128,5 @@ resume after the pinned source files or Python executable change. Use
 `--dry-run` to review the exact commands without starting work. Use
 `--smoke-test` to exercise the batch/resume path with the small search budgets
 and no test evaluation. Do not use smoke results as performance estimates.
+Existing two-method batches from the earlier runner require their original
+script to resume; start a new output directory for this three-method protocol.

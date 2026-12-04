@@ -146,3 +146,6 @@ CeTI-Locomotion/
 
 # CeTI-Age paired repeat reports and logs.
 /results/ceti_age_repeats/
+
+# CeTI-Age GA-only checkpoints and reports.
+/results/ceti_age_ga/

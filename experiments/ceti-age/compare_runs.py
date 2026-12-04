@@ -20,7 +20,7 @@ def read_run(path):
 
 
 def progress_points(method, report):
-    rows = report["search_progress"] if method == "ESNAS" else report["trace"]
+    rows = report["search_progress"] if method in ("ESNAS", "GA") else report["trace"]
     points = [(row["elapsed_search_seconds"],
                row["best_mean_validation_macro_f1_so_far"],
                row["scheduled_fit_slots_so_far"])
