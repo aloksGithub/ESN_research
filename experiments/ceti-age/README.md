@@ -86,3 +86,28 @@ For a bounded check without touching test data:
 python experiments\ceti-age\esnas.py --smoke-test --no-evaluate-test
 python experiments\ceti-age\bo.py --smoke-test --no-evaluate-test
 ```
+
+## Paired repeats on the larger experiment PC
+
+`repeat_runs.py` pins the 17-task, 20-bin protocol and both full search
+budgets. It plans ten paired runs by default, using distinct search seeds
+spaced 10,000 apart so their three reservoir seeds do not overlap. It
+alternates whether ESNAS or BO runs first, checks both methods' data settings,
+records source-file hashes, and writes logs plus `summary.csv`/`summary.json`.
+The selected model in each full run is scored on the same held-out subjects;
+because this test set has already been inspected, interpret the distribution
+as exploratory robustness evidence.
+
+Run one **full-budget pair** first to verify runtime and failure rates, then
+resume the same batch for the remaining nine pairs:
+
+```bat
+python experiments\ceti-age\repeat_runs.py --repeats 10 --max-pairs 1 --output-dir results\ceti_age_repeats\bins20_ten
+python experiments\ceti-age\repeat_runs.py --repeats 10 --resume --output-dir results\ceti_age_repeats\bins20_ten
+```
+
+The runner refuses to overwrite an incomplete run directory and refuses to
+resume after the pinned source files or Python executable change. Use
+`--dry-run` to review the exact commands without starting work. Use
+`--smoke-test` to exercise the batch/resume path with the small search budgets
+and no test evaluation. Do not use smoke results as performance estimates.

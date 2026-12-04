@@ -143,3 +143,6 @@ CeTI-Locomotion/
 
 # CeTI-Age ESNAS checkpoints and reports.
 /results/esnas_ceti_age/
+
+# CeTI-Age paired repeat reports and logs.
+/results/ceti_age_repeats/

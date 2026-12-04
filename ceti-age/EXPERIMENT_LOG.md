@@ -1,7 +1,7 @@
 # CeTI-Age-Kinematics task-recognition experiments
 
 Status: **data preparation, fixed-model baselines, feature probes, and two
-optimizer runs on the reduced 17-task set completed**.
+paired ESNAS/BO runs on the reduced 17-task set completed**.
 This file records the fixed protocol, planned comparisons, and measured results.
 Add a run entry and update the results table whenever an experiment finishes.
 
@@ -102,6 +102,8 @@ do not infer test performance from validation alone.
 | --- | --- | --- | --- | ---: | ---: | ---: | --- |
 | R1 | ESNAS, 17 tasks excluding `e`/`r` | 20 interpolated frames × 102 raw channels | 1,800 nominal fit slots; one run | 0.6884 selection mean; 0.6534 selected seed | **0.7145** | Not captured | User-reported completed run |
 | R2 | Fixed-topology BO, same 17 tasks | 20 interpolated frames × 102 raw channels | 300 scheduled fit slots; one run | 0.6779 selection mean; 0.7046 selected seed | **0.6319** | Not captured | User-reported completed run |
+| R3 | ESNAS, reduced 17 tasks | 20 interpolated frames × 102 raw channels | 1,800 nominal fit slots | 0.7011 selection mean; 0.6994 selected seed | **0.6622** | 1,834.2 s search | User-reported completed run |
+| R4 | Fixed-topology BO, reduced 17 tasks | 20 interpolated frames × 102 raw channels | 900 scheduled fit slots | 0.6905 selection mean; 0.7017 selected seed | **0.6480** | 3,438.5 s search | User-reported completed run |
 | D0 | Loader and split check | 20 × 102 | 633 segments inventoried | — | — | 3.32 s load | Passed |
 | B1 | Fixed Reservoir → Ridge | 20 × 102 | One seed, no tuning | 0.4811 | — | 0.85 s fit | Validation only |
 | B2 | SVM baseline | 20 × 102 | Default RBF, no tuning | 0.5404 | — | 0.04 s fit | Validation only |
@@ -353,6 +355,56 @@ proposals and timeouts. The differing model spaces and timeout enforcement
 remain design limits. `experiments/ceti-age/compare_runs.py` checks that the
 two saved reports use matching data and prints their final and shared-time
 comparison. No full run has been started for this protocol here.
+
+For a high-repeat follow-up, `experiments/ceti-age/repeat_runs.py` now plans
+ten paired temporal-bin searches with distinct base seeds, alternating method
+order and saving a report per run. Run one full-budget pair with
+`--max-pairs 1`, inspect its runtime and failures, then resume the pinned
+batch for the remaining nine. This checks practicality before committing
+the other-PC experiment to the whole batch. Only smoke pairs were run locally;
+no full temporal-bin search or test evaluation was run here.
+
+## 2026-12-04 — R3/R4, second raw-input run with larger BO budget
+
+The supplied startup screenshot confirms the actual command used on the
+other Windows PC:
+
+```bat
+python experiments\ceti-age\esnas.py --task-set all30 --feature-set all && python experiments\ceti-age\bo.py --task-set all30 --feature-set all
+```
+
+Both startup lines show **17 classes, 20 frames, and 102 input columns**.
+These runs therefore repeat the raw-interpolated representation used in
+R1/R2; the 20-bin, 306-feature protocol described above has **not** had a
+full search run yet. BO used its new 300-candidate/900-fit-slot budget, while
+ESNAS retained 1,800 nominal fit slots. The full reports are on the other
+computer, so selected architectures, per-subject scores, and actual ESNAS
+fit counts are not available in this workspace.
+
+| Run | Selection mean validation F1 | Selected-seed validation F1 | Held-out test F1 | Search / total time | Result directory |
+| --- | ---: | ---: | ---: | ---: | --- |
+| R3 ESNAS | 0.7011 | 0.6994 | **0.6622** | 1,834.2 / 1,857.6 s | `results/esnas_ceti_age/20261204_001207_863222` |
+| R4 BO | 0.6905 | 0.7017 | **0.6480** | 3,438.5 / 3,464.8 s | `results/ceti_age_bo/20261204_004308_817774` |
+
+ESNAS's test macro-F1 was **0.0142** higher; BO's search took **1.87 times**
+as long, about 26.7 minutes more. The ESNAS screenshot reports a 23% failure
+rate in generation 5 only; it does not establish the whole-run failure rate.
+These runs share input and subjects but still have different model spaces,
+nominal fit counts, and timeout enforcement. The test scores have already
+been inspected, so any further tuning on this split is exploratory. Neither
+command supplied `--seed`, so both paired runs used the scripts' default
+search seed `1234123123`, assuming the same committed configuration. R1 and
+R3 therefore are **not independent search-seed repeats**; their different
+ESNAS test scores (0.7145 versus 0.6622) can arise from load-sensitive
+timeout culling. ESNAS evaluates architecture workers concurrently with a
+wall-clock deadline. System load can change which workers finish in time;
+penalizing different architectures changes the GA population and later
+search trajectory even with the same random seed. The generation-5 failure
+rates shown for R1 and R3 were 5% and 23%, respectively. Those rates include
+invalid architectures and other failures as well as timeouts, so they do not
+measure the timeout contribution on their own. The user identified timeout
+culling as a source of run-to-run nondeterminism; comparing the saved traces
+and configurations would help quantify its effect.
 
 ## Run entry template
 
