@@ -120,10 +120,22 @@ def repeat_result(index, seed, repeat_dir):
                 len(summary["class_names"]) != 17):
             raise ValueError(f"Unexpected {method} configuration in {repeat_dir}")
     for field in ("class_names", "excluded_tasks", "train_subjects",
-                  "validation_subjects", "test_subjects", "train_shape",
-                  "validation_shape", "input_columns"):
+                  "validation_subjects", "test_subjects", "input_columns",
+                  "train_class_counts", "validation_class_counts",
+                  "held_out_test_segments_in_inventory", "feature_scale"):
         if any(data["esnas"][field] != data[method][field] for method in METHODS[1:]):
             raise ValueError(f"Methods differ on {field} in {repeat_dir}")
+    for split in ("train", "validation"):
+        shapes = {}
+        for method in METHODS:
+            summary = data[method]
+            if f"{split}_shape" in summary:
+                shapes[method] = tuple(summary[f"{split}_shape"])
+            else:
+                shapes[method] = (summary[f"{split}_segments"] * configs[method]["frames"],
+                                  len(summary["input_columns"]))
+        if len(set(shapes.values())) != 1:
+            raise ValueError(f"Methods differ on {split} shape in {repeat_dir}: {shapes}")
     shared = min(reports[method]["search_seconds"] for method in METHODS)
     row = {"repeat": index, "seed": seed, "shared_search_seconds": shared}
     for method in METHODS:
