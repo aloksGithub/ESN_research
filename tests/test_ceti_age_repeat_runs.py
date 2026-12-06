@@ -24,11 +24,12 @@ class RepeatRunsTests(unittest.TestCase):
                 "class_names": [f"task_{i}" for i in range(17)],
                 "excluded_tasks": ["e", "r"],
                 "train_subjects": ["train"], "validation_subjects": ["validation"],
-                "test_subjects": ["test"], "input_columns": ["a", "b"],
+                "test_subjects": ["test"],
+                "input_columns": [f"channel_{i}" for i in range(306)],
                 "train_class_counts": {"task_0": 2},
                 "validation_class_counts": {"task_0": 1},
                 "held_out_test_segments_in_inventory": 1,
-                "feature_scale": [1.0, 2.0],
+                "feature_scale": [1.0] * 306,
             }
             progress = {"elapsed_search_seconds": 5.0,
                         "best_mean_validation_macro_f1_so_far": 0.7,
@@ -38,9 +39,10 @@ class RepeatRunsTests(unittest.TestCase):
                 directory.mkdir()
                 data = dict(common)
                 if method == "bo":
-                    data.update(train_segments=2, validation_segments=1)
+                    data.update(train_segments=720, validation_segments=216)
                 else:
-                    data.update(train_shape=[40, 2], validation_shape=[20, 2])
+                    data.update(train_shape=[720, 20, 306],
+                                validation_shape=[216, 20, 306])
                 report = {
                     "search_seconds": 10.0,
                     "held_out_test": {"pooled": {"macro_f1": 0.7}},
@@ -58,6 +60,11 @@ class RepeatRunsTests(unittest.TestCase):
                     (directory / filename).write_text(json.dumps(content), encoding="utf-8")
             result = repeat_runs.repeat_result(0, 123, repeat_dir)
             self.assertEqual(result["bo_test_f1"], 0.7)
+            repeat_runs.write_summary(repeat_dir, [result])
+            self.assertEqual(json.loads((repeat_dir / "summary.json").read_text(
+                encoding="utf-8"))["completed_repeats"], 1)
+            self.assertIn("bo_test_f1", (repeat_dir / "summary.csv").read_text(
+                encoding="utf-8"))
             data_path = repeat_dir / "bo" / "data.json"
             data = json.loads(data_path.read_text(encoding="utf-8"))
             data["validation_segments"] = 2

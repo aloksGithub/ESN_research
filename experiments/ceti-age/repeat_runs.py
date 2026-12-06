@@ -129,10 +129,17 @@ def repeat_result(index, seed, repeat_dir):
         shapes = {}
         for method in METHODS:
             summary = data[method]
+            frames = configs[method]["frames"]
             if f"{split}_shape" in summary:
-                shapes[method] = tuple(summary[f"{split}_shape"])
+                shape = summary[f"{split}_shape"]
+                if len(shape) == 3:
+                    shapes[method] = tuple(shape)
+                elif len(shape) == 2 and shape[0] % frames == 0:
+                    shapes[method] = (shape[0] // frames, frames, shape[1])
+                else:
+                    raise ValueError(f"Unexpected {method} {split} shape: {shape}")
             else:
-                shapes[method] = (summary[f"{split}_segments"] * configs[method]["frames"],
+                shapes[method] = (summary[f"{split}_segments"], frames,
                                   len(summary["input_columns"]))
         if len(set(shapes.values())) != 1:
             raise ValueError(f"Methods differ on {split} shape in {repeat_dir}: {shapes}")
