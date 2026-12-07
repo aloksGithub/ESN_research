@@ -104,6 +104,12 @@ do not infer test performance from validation alone.
 | R2 | Fixed-topology BO, same 17 tasks | 20 interpolated frames × 102 raw channels | 300 scheduled fit slots; one run | 0.6779 selection mean; 0.7046 selected seed | **0.6319** | Not captured | User-reported completed run |
 | R3 | ESNAS, reduced 17 tasks | 20 interpolated frames × 102 raw channels | 1,800 nominal fit slots | 0.7011 selection mean; 0.6994 selected seed | **0.6622** | 1,834.2 s search | User-reported completed run |
 | R4 | Fixed-topology BO, reduced 17 tasks | 20 interpolated frames × 102 raw channels | 900 scheduled fit slots | 0.6905 selection mean; 0.7017 selected seed | **0.6480** | 3,438.5 s search | User-reported completed run |
+| R5 | ESNAS, reduced 17 tasks | 20 temporal bins × 306 features | 1,800 nominal fit slots; one run | 0.7957 selection mean; 0.7945 selected seed | **0.7155** | 3,429.8 s search | User-reported completed run |
+| R6 | Fixed-topology BO, same 17 tasks | 20 temporal bins × 306 features | 900 scheduled fit slots; one run | 0.7739 selection mean; 0.7873 selected seed | **0.7027** | 3,663.3 s search | User-reported completed run |
+| R7 | GA-only, same 17 tasks | 20 temporal bins × 306 features | 1,800 nominal fit slots; one run | 0.8029 selection mean; 0.7963 selected seed | **0.7771** | 3,227.6 s search | User-reported completed run |
+| R8a | ESNAS, 17 tasks | 20 temporal bins × 306 features | 1,800 nominal fit slots; five repeats | — | **0.7319 ± 0.0223** | 33.9 min mean search/repeat | User-reported completed batch |
+| R8b | Fixed-topology BO, same tasks | 20 temporal bins × 306 features | 900 scheduled fit slots; five repeats | — | **0.7276 ± 0.0186** | 60.4 min mean search/repeat | User-reported completed batch |
+| R8c | GA-only, same tasks | 20 temporal bins × 306 features | 1,800 nominal fit slots; five repeats | — | **0.7353 ± 0.0202** | 85.2 min mean search/repeat | User-reported completed batch |
 | D0 | Loader and split check | 20 × 102 | 633 segments inventoried | — | — | 3.32 s load | Passed |
 | B1 | Fixed Reservoir → Ridge | 20 × 102 | One seed, no tuning | 0.4811 | — | 0.85 s fit | Validation only |
 | B2 | SVM baseline | 20 × 102 | Default RBF, no tuning | 0.5404 | — | 0.04 s fit | Validation only |
@@ -116,12 +122,12 @@ do not infer test performance from validation alone.
 | O3 | Random architecture search | 20 × 102 | Pilot, then 300 fits × 3 searches | — | — | — | Planned |
 | O4 | GA-only architecture search | 20 × 102 | Pilot, then 300 fits × 3 searches | — | — | — | Planned |
 | O5a | ESNAS (GA + BO), two-generation pilot | 20 × 102 raw channels | 20 population × 3 rounds × 5 BO probes × 3 seeds = 900 nominal fit slots | 0.5812 mean across seeds; 0.5350 selected seed | — | Not fully captured | User-reported terminal output; no test evaluation |
-| O5b | ESNAS (GA + BO), expanded search | 20 × 102 raw channels | 20 population × 6 rounds × 5 BO probes × 3 seeds = 1,800 nominal fit slots; matched-budget comparison remains 300 | — | — | — | Runner ready; full search pending |
+| O5b | ESNAS (GA + BO), expanded search | 20 × 102 raw channels | 20 population × 6 rounds × 5 BO probes × 3 seeds = 1,800 nominal fit slots; matched-budget comparison remains 300 | — | — | — | Historical plan; see R1–R4 |
 
 The O5a terminal output reported 22% failure in each of the two offspring
 generations. The selected model was not evaluated on the held-out test set.
-The runner now defaults to five generations and evaluates the selected model
-on test subjects after validation-based selection. These expanded searches
+At that stage, the runner defaulted to five generations and evaluated the
+selected model on test subjects after validation-based selection. These expanded searches
 are exploratory and use a larger fit budget than O2.
 
 ## 2026-11-23 — D0, B1, B2 quick probe
@@ -315,13 +321,13 @@ starting architecture; BO improved by about 0.020 over its own. These are
 validation comparisons on the same subjects used for search, not independent
 generalization estimates. No test data was loaded for this check.
 
-The current ESNAS and BO runs are **not an equal-budget algorithm comparison**:
+Those ESNAS and BO runs were **not an equal-budget algorithm comparison**:
 1,800 versus 300 nominal fit slots, different model spaces and parameter
 bounds, and different timeout enforcement. BO limits a parallel batch of
 three initializations to 60 seconds; ESNAS limits a whole architecture worker
 containing up to 15 sequential fits to 900 seconds, so its nominal
 `--timeout 60` is not a strict per-fit deadline. ESNAS stagnation resets can
-also raise its actual fit count above 1,800. Repeating the current settings
+also raise its actual fit count above 1,800. Repeating those settings
 can measure search-seed variability, but cannot isolate optimizer quality.
 
 The same six test subjects have already informed protocol discussion. More
@@ -332,9 +338,9 @@ distribution over search seeds, per-subject test results, actual fit counts,
 timeouts, and wall time. A new outer subject split or nested group validation
 would be needed for a fresh generalization estimate.
 
-## Planned next run — 20 temporal bins, runtime-aware comparison
+## 20 temporal bins — runtime-aware comparison protocol
 
-The next ESNAS and BO runs will use `--task-set all30 --feature-set
+The ESNAS and BO runs use `--task-set all30 --feature-set
 temporal_bins --frames 20`. This retains the same 17 classes and saved
 20/6/6 subject split, but each recording now contributes mean, standard
 deviation, and mean absolute frame-to-frame change for every raw motion
@@ -343,7 +349,7 @@ all original frames rather than 20 interpolated snapshots. These are new
 experiments; the R1/R2 scores above are for `feature_set=all` and should not
 be relabeled as temporal-bin results.
 
-ESNAS keeps its 1,800 nominal fit slots and 20 parallel architecture workers.
+For R5–R7, ESNAS used 1,800 nominal fit slots and 20 parallel architecture workers.
 BO now defaults to one seed probe, nine random proposals, and **290 Bayesian
 proposals**: 300 candidates × three initialization seeds = **900 scheduled
 fit slots**, with three parallel initialization workers per candidate. Both
@@ -354,7 +360,7 @@ and progress per search minute, alongside actual evaluated/penalized
 proposals and timeouts. The differing model spaces and timeout enforcement
 remain design limits. `experiments/ceti-age/compare_runs.py` checks that the
 two saved reports use matching data and prints their final and shared-time
-comparison. No full run has been started for this protocol here.
+comparison. R5–R7 below are full runs reported from the other PC.
 
 For a high-repeat follow-up, `experiments/ceti-age/repeat_runs.py` now plans
 ten temporal-bin repeats, each containing ESNAS, BO, and GA-only searches with
@@ -362,8 +368,8 @@ the same base seed. It rotates method order and saves a report per method.
 Run one full-budget repeat with `--max-repeats 1`, inspect runtime and failures,
 then resume the pinned batch for the remaining nine. This checks practicality
 before committing the other-PC experiment to the whole batch. Earlier local
-smoke pairs covered ESNAS and BO; no full temporal-bin search or test
-evaluation was run here.
+smoke pairs covered ESNAS and BO; the R5–R7 full runs were executed on the
+other PC as separate commands, outside the repeat runner.
 
 ## 2026-12-04 — R3/R4, second raw-input run with larger BO budget
 
@@ -407,6 +413,74 @@ measure the timeout contribution on their own. The user identified timeout
 culling as a source of run-to-run nondeterminism; comparing the saved traces
 and configurations would help quantify its effect.
 
+## 2026-12-04–05 — R5–R7, 20 temporal bins
+
+The user ran ESNAS, BO, and then GA-only on the other Windows PC. The ESNAS
+startup line confirmed 14,400 training rows and 4,320 validation rows, each
+with 306 input features: 20 bins per recording, 17 included tasks, and 20
+architecture workers. BO used the same temporal-bin protocol. GA's script
+defaults to `all30`, 20 temporal bins, 20 workers, a population of 20, and
+29 generations; its screenshot contains only the end of the run, so its
+startup configuration and subject split should be checked against its saved
+`config.json` before treating this as a fully verified paired comparison.
+The commands did not use the three-method repeat runner.
+
+| Run | Selection mean validation F1 | Selected-seed validation F1 | Held-out test F1 | Data load / search / total time |
+| --- | ---: | ---: | ---: | ---: |
+| R5 ESNAS | 0.7957 | 0.7945 | **0.7155** | 210.4 / 3,429.8 / 3,740.6 s |
+| R6 BO | 0.7739 | 0.7873 | **0.7027** | 129.5 / 3,663.3 / 3,825.6 s |
+| R7 GA-only | 0.8029 | 0.7963 | **0.7771** | 206.5 / 3,227.6 / 3,536.8 s |
+
+GA's test F1 exceeded ESNAS by 0.0616 and BO by 0.0744 in these runs. Its
+search took about 3.4 minutes less than ESNAS and 7.3 minutes less than BO.
+ESNAS and GA have the same 1,800 nominal fit slots; BO has 900 scheduled
+slots, so wall time is the more useful resource comparison here. GA's final
+two generation lines showed 50% and 20% failure, respectively, but those are
+not whole-run failure rates. The GA result directory is
+`results/ceti_age_ga/20261205_152231_429522` on the other PC. Full reports
+are unavailable in this workspace, so actual fit counts, timeout totals,
+architectures, and per-subject scores have not been compared. One run per
+method cannot establish a reliable ranking, particularly because ESNAS and
+GA cull slow architectures under load-sensitive timeouts. Repeated searches
+with varied seeds and the same frozen data protocol are the next check;
+because the held-out test split has already informed choices, these results
+remain exploratory.
+
+## 2026-12-07 — R8, five paired repeats
+
+The user completed five repeats with `experiments/ceti-age/repeat_runs.py`
+on the other Windows PC. Each repeat ran ESNAS, fixed-topology BO, and GA-only
+on the same 17 tasks, saved subject split, and 20-bin, 306-feature input.
+The batch used five-generation ESNAS (1,800 nominal fit slots), 300-candidate
+BO (900 scheduled fit slots), and 29-generation GA (1,800 nominal fit slots).
+The result directory reported in the terminal was
+`results/ceti_age_repeats/20261207_003510_907284`.
+
+| Method | Mean held-out test macro-F1 | SD across five repeats | Mean search time per repeat |
+| --- | ---: | ---: | ---: |
+| ESNAS | **0.7319** | 0.0223 | 33.9 min |
+| BO | **0.7276** | 0.0186 | 60.4 min |
+| GA-only | **0.7353** | 0.0202 | 85.2 min |
+
+Paired test-F1 differences were ESNAS minus BO **+0.0043** (SD 0.0314),
+ESNAS minus GA **−0.0034** (SD 0.0329), and GA minus BO **+0.0077**
+(SD 0.0369). These small mean gaps are not decisive with five repeats.
+Search times are per-method means across repeats and exclude data loading
+and final test evaluation. The screenshot gives aggregate values only; the
+per-repeat scores, validation scores, actual fit counts, and timeout totals
+remain in the batch reports on the other PC.
+
+The next exploratory ESNAS search increases only its offspring generations
+from five to ten. With population 20, five BO evaluations per architecture,
+and three reservoir initializations per BO evaluation, that raises its
+nominal budget from 1,800 to **3,300 fit slots** (220 architecture proposals).
+BO and GA budgets remain at 900 and 1,800 slots. At the same throughput,
+ESNAS search would take roughly 33.9 × 11/6 ≈ 62 minutes per repeat, near
+the observed BO time; the actual time may differ because of timeout culling
+and population resets. This is a budget change for a future run, not a
+measured ten-generation result. Prior inspection of the held-out test set
+means any follow-up comparison remains exploratory.
+
 ## Run entry template
 
 Copy this block for each completed run. Preserve the exact configuration and
@@ -425,14 +499,14 @@ result path, including failures, so timing and scores can be audited.
 - Search time; selected architecture; observations:
 ```
 
-## Implementation still needed
+## Remaining comparisons
 
 The random-search comparator in the original plan has not been implemented.
-The GA-only runner is now available at `experiments/ceti-age/ga.py` for the
-17-task protocol, but has no completed full run or measured score. Its default
+The GA-only runner is available at `experiments/ceti-age/ga.py` for the
+17-task protocol; R7 and R8 record completed results. Its default
 20-person population, 29 offspring generations, and three initialization
-seeds give 1,800 nominal fit slots, equal to the current ESNAS configuration
-before stagnation resets. Both use the same architecture grammar and
+seeds give 1,800 nominal fit slots, compared with ESNAS's new 3,300-slot
+budget before stagnation resets. Both use the same architecture grammar and
 segment-level evaluator. Compare recorded fit slots, penalties, and wall time
 as well as F1 because the two search strategies can spend their budgets
 differently. R1 and R2 use different search budgets and are exploratory;

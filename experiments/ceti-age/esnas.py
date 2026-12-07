@@ -69,7 +69,7 @@ def main():
                         help="Default is temporal bins for all30, raw channels for reaching4.")
     parser.add_argument("--warmup", type=int, default=3)
     parser.add_argument("--population", type=int, default=20)
-    parser.add_argument("--generations", type=int, default=5,
+    parser.add_argument("--generations", type=int, default=10,
                         help="GA generations after the initial population.")
     parser.add_argument("--bo-init", type=int, default=0)
     parser.add_argument("--bo-iter", type=int, default=4,

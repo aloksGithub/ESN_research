@@ -23,7 +23,7 @@ EXPERIMENT_DIR = Path(__file__).resolve().parent
 DEFAULT_SEED = 1234123123
 METHODS = ("esnas", "bo", "ga")
 PROTOCOL = {"task_set": "all30", "feature_set": "temporal_bins", "frames": 20,
-            "esnas_nominal_fit_slots": 1800, "bo_scheduled_fit_slots": 900,
+            "esnas_nominal_fit_slots": 3300, "bo_scheduled_fit_slots": 900,
             "ga_nominal_fit_slots": 1800}
 PINNED_FILES = ("ceti-age/data.py", "ceti-age/search.py", "ceti-age/metrics.py",
                 "ceti-age/ga_search.py", "ceti/models.py",
@@ -58,7 +58,7 @@ def search_command(method, seed, directory, smoke_test):
                "--warmup", "3", "--seed", str(seed),
                "--output-dir", str(directory)]
     if method == "esnas":
-        command += ["--population", "20", "--generations", "5", "--bo-init", "0",
+        command += ["--population", "20", "--generations", "10", "--bo-init", "0",
                     "--bo-iter", "4", "--num-evals", "3", "--n-jobs", "20",
                     "--timeout", "60", "--memory-limit", "320",
                     "--min-nodes", "1", "--max-nodes", "2"]

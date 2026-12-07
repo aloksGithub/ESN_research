@@ -41,9 +41,9 @@ fails. Default search bounds are 32–512 units, leak 0.2–1.0, spectral radius
 0.2–1.5, input/recurrent connectivity 0.05–0.5, and Ridge penalty 0–0.001.
 
 ESNAS seeds a `Reservoir -> Ridge` model and searches one or two intermediate
-nodes from the main-branch grammar. Its 20-member initial population and five
+nodes from the main-branch grammar. Its 20-member initial population and ten
 offspring generations, with one seed probe plus four BO proposals and three
-initializations per architecture, give **1,800 nominal fit slots**. It uses
+initializations per architecture, give **3,300 nominal fit slots**. It uses
 20 parallel architecture workers (`--n-jobs 20`); proposals and seeds within
 each worker run sequentially. Stagnation resets can add fit slots. The 320 MB
 memory limit is a per-architecture estimate, not a pool-wide cap.
@@ -52,14 +52,15 @@ GA-only uses the same data, segment-level evaluator, model grammar, seeded
 architecture, three reservoir initializations, 20 architecture workers,
 60-second per-initialization timeout, 320 MB per-architecture limit, and
 one-to-two-intermediate-node range as ESNAS. Its default 20-member population
-and **29 offspring generations** give 20 × 30 × 3 = **1,800 nominal fit slots**,
-matching ESNAS before any stagnation resets. GA changes architecture and node
-parameters by crossover and mutation without Bayesian parameter search. It
-evaluates 600 architectures at one parameter setting each; ESNAS evaluates
-120 architecture proposals at five parameter settings each. This controls
-nominal fit slots and population size, while search time, successful fits,
-timeout culling, and evolutionary trajectory can still differ. The GA report
-is saved under `results/ceti_age_ga/`.
+and **29 offspring generations** give 20 × 30 × 3 = **1,800 nominal fit slots**.
+GA changes architecture and node parameters by crossover and mutation
+without Bayesian parameter search. It evaluates 600 architectures at one
+parameter setting each; ESNAS now evaluates
+220 architecture proposals at five parameter settings each. The larger ESNAS
+budget follows the five-repeat timing comparison: ESNAS search averaged
+33.9 minutes per repeat, compared with GA's 85.2 minutes. Search time,
+successful fits, timeout culling, and evolutionary trajectory can still
+differ. The GA report is saved under `results/ceti_age_ga/`.
 
 The two `--timeout 60` settings have different enforcement: BO limits each
 parallel batch of three initializations to 60 seconds; ESNAS limits the whole
@@ -105,7 +106,8 @@ python experiments\ceti-age\ga.py --smoke-test --no-evaluate-test
 ## Repeated ESNAS, BO, and GA searches on the larger experiment PC
 
 `repeat_runs.py` pins the 17-task, 20-bin protocol and all three full search
-budgets (1,800 nominal fit slots for ESNAS and GA, 900 scheduled slots for BO).
+budgets (3,300 nominal fit slots for ESNAS, 1,800 for GA, and 900 scheduled
+slots for BO).
 It plans ten repeats by default, using distinct search seeds spaced 10,000
 apart so their three reservoir seeds do not overlap. Each repeat runs all
 three methods, rotates their order, checks their data settings, records source
