@@ -132,3 +132,35 @@ resume after the pinned source files or Python executable change. Use
 and no test evaluation. Do not use smoke results as performance estimates.
 Existing two-method batches from the earlier runner require their original
 script to resume; start a new output directory for this three-method protocol.
+
+## Five-fold subject cross-validation
+
+`cv_runs.py` runs the same ESNAS, BO, and GA settings on five shared outer
+folds instead of repeating searches on one fixed test split. It distributes
+the 20 older and 12 younger subjects across disjoint outer test groups, then
+selects four older and two younger validation subjects from the remaining
+people in each fold. Every subject appears in one outer test group. All three
+methods receive the same saved `split.json` for a fold, and the runner checks
+their subject lists, feature columns, scaling factors, class counts, and array
+shapes before including their results. Feature scaling is fitted on that
+fold's training subjects only.
+
+The full run uses the existing 17 tasks and 20 temporal bins with 306 input
+features. It scores one selected initialization per method and fold. After
+every completed fold, `summary.csv` records fold scores and paired
+differences. `summary.json` additionally contains the test confusion matrices
+and macro F1 pooled across completed test folds. The complete five-fold score
+uses each subject's out-of-fold predictions once.
+
+From the repository root on the larger experiment PC, run one full fold and
+then continue the same batch:
+
+```bat
+python experiments\ceti-age\cv_runs.py --max-folds 1 --output-dir results\ceti_age_cv\bins20_three_methods
+python experiments\ceti-age\cv_runs.py --resume --output-dir results\ceti_age_cv\bins20_three_methods
+```
+
+Use `--dry-run` to inspect all folds and commands without starting a search.
+The runner refuses to resume if its source files, Python executable, dataset
+participant list, or fold definitions changed. Search time is reported per
+method and fold; it excludes data loading and final testing.

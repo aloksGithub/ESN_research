@@ -110,6 +110,9 @@ do not infer test performance from validation alone.
 | R8a | ESNAS, 17 tasks | 20 temporal bins × 306 features | 1,800 nominal fit slots; five repeats | — | **0.7319 ± 0.0223** | 33.9 min mean search/repeat | User-reported completed batch |
 | R8b | Fixed-topology BO, same tasks | 20 temporal bins × 306 features | 900 scheduled fit slots; five repeats | — | **0.7276 ± 0.0186** | 60.4 min mean search/repeat | User-reported completed batch |
 | R8c | GA-only, same tasks | 20 temporal bins × 306 features | 1,800 nominal fit slots; five repeats | — | **0.7353 ± 0.0202** | 85.2 min mean search/repeat | User-reported completed batch |
+| R9a | ESNAS, 17 tasks, 10 generations | 20 temporal bins × 306 features | 3,300 nominal fit slots; five repeats | — | **0.7408 ± 0.0112** | 74.5 min mean search/repeat | User-reported completed batch |
+| R9b | Fixed-topology BO, same tasks | 20 temporal bins × 306 features | 900 scheduled fit slots; five repeats | — | **0.7276 ± 0.0186** | 60.3 min mean search/repeat | User-reported completed batch |
+| R9c | GA-only, same tasks | 20 temporal bins × 306 features | 1,800 nominal fit slots; five repeats | — | **0.7339 ± 0.0147** | 85.3 min mean search/repeat | User-reported completed batch |
 | D0 | Loader and split check | 20 × 102 | 633 segments inventoried | — | — | 3.32 s load | Passed |
 | B1 | Fixed Reservoir → Ridge | 20 × 102 | One seed, no tuning | 0.4811 | — | 0.85 s fit | Validation only |
 | B2 | SVM baseline | 20 × 102 | Default RBF, no tuning | 0.5404 | — | 0.04 s fit | Validation only |
@@ -470,16 +473,37 @@ and final test evaluation. The screenshot gives aggregate values only; the
 per-repeat scores, validation scores, actual fit counts, and timeout totals
 remain in the batch reports on the other PC.
 
-The next exploratory ESNAS search increases only its offspring generations
+The next exploratory ESNAS search increased only its offspring generations
 from five to ten. With population 20, five BO evaluations per architecture,
-and three reservoir initializations per BO evaluation, that raises its
+and three reservoir initializations per BO evaluation, that raised its
 nominal budget from 1,800 to **3,300 fit slots** (220 architecture proposals).
-BO and GA budgets remain at 900 and 1,800 slots. At the same throughput,
-ESNAS search would take roughly 33.9 × 11/6 ≈ 62 minutes per repeat, near
-the observed BO time; the actual time may differ because of timeout culling
-and population resets. This is a budget change for a future run, not a
-measured ten-generation result. Prior inspection of the held-out test set
-means any follow-up comparison remains exploratory.
+BO and GA budgets remained at 900 and 1,800 slots. R9 below records the
+completed ten-generation batch. Prior inspection of the held-out test set
+means this comparison remains exploratory.
+
+## 2026-12-08 — R9, five paired repeats with ten-generation ESNAS
+
+The user-reported batch summary is at
+`results/ceti_age_repeats/20261208_004737_148858/summary.csv` on the run PC.
+The run used the same 17 tasks and 20 temporal bins with 306 features as R8.
+ESNAS used ten offspring generations (3,300 nominal fit slots); BO and GA
+retained their 900 and 1,800-slot budgets.
+
+| Method | Held-out test macro F1, mean ± SD | Mean search time per repeat |
+| --- | ---: | ---: |
+| ESNAS | **0.7408 ± 0.0112** | 74.5 min |
+| Fixed-topology BO | 0.7276 ± 0.0186 | 60.3 min |
+| GA-only | 0.7339 ± 0.0147 | 85.3 min |
+
+Paired test-F1 differences were ESNAS minus BO **+0.0132** (SD 0.0217),
+ESNAS minus GA **+0.0069** (SD 0.0162), and GA minus BO **+0.0062**
+(SD 0.0321). ESNAS had the highest mean test F1 in this batch, with a shorter
+mean search time than GA and a longer one than BO. Relative to R8, its mean
+test F1 increased by 0.0089 and its mean search time increased by 40.6 minutes
+per repeat. The small paired differences and five repeats do not establish a
+reliable ranking; the change from R8 cannot be attributed solely to the
+additional generations because the searches are stochastic and timeout culling
+depends on system load. Search times exclude data loading and final testing.
 
 ## Run entry template
 

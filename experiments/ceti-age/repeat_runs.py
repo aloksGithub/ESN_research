@@ -51,12 +51,14 @@ def save_json(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
 
 
-def search_command(method, seed, directory, smoke_test):
+def search_command(method, seed, directory, smoke_test, split_manifest=None):
     script = EXPERIMENT_DIR / f"{method}.py"
     command = [sys.executable, str(script), "--task-set", "all30",
                "--feature-set", "temporal_bins", "--frames", "20",
                "--warmup", "3", "--seed", str(seed),
                "--output-dir", str(directory)]
+    if split_manifest is not None:
+        command += ["--split-manifest", str(split_manifest)]
     if method == "esnas":
         command += ["--population", "20", "--generations", "10", "--bo-init", "0",
                     "--bo-iter", "4", "--num-evals", "3", "--n-jobs", "20",
@@ -76,8 +78,8 @@ def search_command(method, seed, directory, smoke_test):
     return command
 
 
-def run_search(method, seed, directory, smoke_test):
-    command = search_command(method, seed, directory, smoke_test)
+def run_search(method, seed, directory, smoke_test, split_manifest=None):
+    command = search_command(method, seed, directory, smoke_test, split_manifest)
     directory.parent.mkdir(parents=True, exist_ok=True)
     if directory.exists():
         if (directory / "report.json").exists():

@@ -92,7 +92,7 @@ def inventory(data_root=DEFAULT_DATA_ROOT, task_set="reaching4"):
 
 
 def subject_split(groups, manifest_path=DEFAULT_SPLIT_PATH, seed=1234123123):
-    """Persist a 20/6/6 split, stratified by the two participant age groups."""
+    """Read the fixed split or a precomputed subject-disjoint CV fold."""
     path = Path(manifest_path)
     if path.exists():
         split = json.loads(path.read_text(encoding="utf-8"))
@@ -111,11 +111,23 @@ def subject_split(groups, manifest_path=DEFAULT_SPLIT_PATH, seed=1234123123):
             "test": sorted(by_age["OA"][16:] + by_age["YA"][10:]),
         }
     sets = [set(split[key]) for key in ("train", "validation", "test")]
-    if ([len(group) for group in sets] != [20, 6, 6] or
+    if (any(not group for group in sets) or
             any(sets[i] & sets[j] for i in range(3) for j in range(i)) or
             set.union(*sets) != set(groups)):
         raise ValueError("Saved split does not match the 32 dataset subjects")
-    expected = ((12, 8), (4, 2), (4, 2))
+    if split.get("schema_version") == 1:
+        if [len(group) for group in sets] != [20, 6, 6]:
+            raise ValueError("Saved fixed split must have 20/6/6 subjects")
+        expected = ((12, 8), (4, 2), (4, 2))
+    elif split.get("schema_version") == 2:
+        if (split.get("outer_folds") != 5 or
+                split.get("fold") not in range(5) or
+                len(sets[1]) != 6 or len(sets[2]) not in (6, 7)):
+            raise ValueError("Invalid five-fold CV split manifest")
+        test_younger = len(sets[2]) - 4
+        expected = ((12, 10 - test_younger), (4, 2), (4, test_younger))
+    else:
+        raise ValueError("Unknown split manifest schema_version")
     for subject_set, counts in zip(sets, expected):
         if tuple(sum(groups[subject] == age for subject in subject_set)
                  for age in ("OA", "YA")) != counts:

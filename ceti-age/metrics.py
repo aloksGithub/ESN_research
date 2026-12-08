@@ -1,7 +1,7 @@
 """Shared four-task segment metrics for CeTI-Age BO and ESNAS."""
 
 import numpy as np
-from sklearn.metrics import accuracy_score, balanced_accuracy_score, f1_score
+from sklearn.metrics import accuracy_score, balanced_accuracy_score, confusion_matrix, f1_score
 
 from data import CLASS_NAMES
 from src.utils import runModel
@@ -51,6 +51,8 @@ def evaluate_selected(model, inputs, actual, records, warmup, classes=len(CLASS_
     subjects = np.asarray([record["subject"] for record in records])
     return {
         "pooled": classification_metrics(actual, predicted, classes),
+        "confusion_matrix": confusion_matrix(actual, predicted,
+                                             labels=range(classes)).tolist(),
         "by_subject": {
             subject: classification_metrics(actual[subjects == subject],
                                             predicted[subjects == subject], classes)

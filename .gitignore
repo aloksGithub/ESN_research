@@ -147,5 +147,8 @@ CeTI-Locomotion/
 # CeTI-Age paired repeat reports and logs.
 /results/ceti_age_repeats/
 
+# CeTI-Age five-fold subject CV reports and per-fold split manifests.
+/results/ceti_age_cv/
+
 # CeTI-Age GA-only checkpoints and reports.
 /results/ceti_age_ga/
