@@ -1,0 +1,102 @@
+{
+  "data_root": "C:\\Users\\admin\\Desktop\\ESN_research\\data\\ceti_age_dataset\\ceti-age-kinematics\\ceti-age-kinematics",
+  "split_manifest": "C:\\Users\\admin\\Desktop\\ESN_research\\results\\ceti_age_cv\\20261209_225205_458099\\fold_00\\split.json",
+  "output_dir": "C:\\Users\\admin\\Desktop\\ESN_research\\results\\ceti_age_cv\\20261209_225205_458099\\fold_00\\esnas",
+  "seed": 123,
+  "frames": 20,
+  "task_set": "all30",
+  "feature_set": "temporal_bins",
+  "warmup": 3,
+  "population": 20,
+  "generations": 10,
+  "bo_init": 0,
+  "bo_iter": 4,
+  "num_evals": 3,
+  "n_jobs": 20,
+  "timeout": 60.0,
+  "memory_limit": 320.0,
+  "min_nodes": 1,
+  "max_nodes": 2,
+  "evaluate_test": true,
+  "smoke_test": false,
+  "split_seed": 1234123123,
+  "excluded_tasks": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e05",
+    "r01",
+    "r02",
+    "r03",
+    "r04",
+    "r05",
+    "r06",
+    "r07",
+    "r08"
+  ],
+  "topology": "ESNAS GA + Bayesian parameter search",
+  "bo_evaluations_per_architecture": 5,
+  "nominal_architectures": 220,
+  "nominal_fit_slots": 3300,
+  "selection": "Mean segment-level validation macro-F1 across all fixed seeds; every seed must succeed.",
+  "selected_model": "First predetermined initialization of the winning architecture.",
+  "class_names": [
+    "c01",
+    "g01",
+    "g02",
+    "h01",
+    "h02",
+    "o01",
+    "o02",
+    "o03",
+    "o04",
+    "o05",
+    "o06",
+    "s01",
+    "u01",
+    "w01",
+    "w02",
+    "w03",
+    "w04"
+  ],
+  "seed_architectures": [
+    {
+      "nodes": [
+        {
+          "type": "Input",
+          "params": {
+            "input_dim": 306
+          }
+        },
+        {
+          "type": "Reservoir",
+          "params": {
+            "units": 328,
+            "lr": 0.65,
+            "sr": 0.5,
+            "input_connectivity": 0.05,
+            "rc_connectivity": 0.5
+          }
+        },
+        {
+          "type": "Ridge",
+          "params": {
+            "output_dim": 17,
+            "ridge": 1e-05
+          }
+        }
+      ],
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    }
+  ]
+}

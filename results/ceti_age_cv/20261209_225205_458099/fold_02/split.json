@@ -1,0 +1,44 @@
+{
+  "schema_version": 2,
+  "seed": 1234123123,
+  "outer_folds": 5,
+  "fold": 2,
+  "train": [
+    "sub-d06",
+    "sub-d07",
+    "sub-d09",
+    "sub-d11",
+    "sub-d13",
+    "sub-d15",
+    "sub-d16",
+    "sub-d18",
+    "sub-d20",
+    "sub-d21",
+    "sub-d23",
+    "sub-d25",
+    "sub-d29",
+    "sub-d30",
+    "sub-d31",
+    "sub-d34",
+    "sub-d35",
+    "sub-d36",
+    "sub-d38",
+    "sub-d39"
+  ],
+  "validation": [
+    "sub-d04",
+    "sub-d14",
+    "sub-d22",
+    "sub-d26",
+    "sub-d32",
+    "sub-d33"
+  ],
+  "test": [
+    "sub-d02",
+    "sub-d05",
+    "sub-d17",
+    "sub-d27",
+    "sub-d28",
+    "sub-d37"
+  ]
+}

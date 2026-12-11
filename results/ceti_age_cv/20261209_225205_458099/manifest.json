@@ -1,0 +1,266 @@
+{
+  "format_version": 1,
+  "methods": [
+    "esnas",
+    "bo",
+    "ga"
+  ],
+  "protocol": {
+    "task_set": "all30",
+    "feature_set": "temporal_bins",
+    "frames": 20,
+    "esnas_nominal_fit_slots": 3300,
+    "bo_scheduled_fit_slots": 900,
+    "ga_nominal_fit_slots": 1800
+  },
+  "outer_folds": 5,
+  "folds": [
+    {
+      "schema_version": 2,
+      "seed": 1234123123,
+      "outer_folds": 5,
+      "fold": 0,
+      "train": [
+        "sub-d05",
+        "sub-d09",
+        "sub-d13",
+        "sub-d14",
+        "sub-d15",
+        "sub-d17",
+        "sub-d18",
+        "sub-d20",
+        "sub-d21",
+        "sub-d22",
+        "sub-d25",
+        "sub-d27",
+        "sub-d29",
+        "sub-d31",
+        "sub-d32",
+        "sub-d34",
+        "sub-d35",
+        "sub-d37",
+        "sub-d38"
+      ],
+      "validation": [
+        "sub-d02",
+        "sub-d04",
+        "sub-d16",
+        "sub-d26",
+        "sub-d28",
+        "sub-d36"
+      ],
+      "test": [
+        "sub-d06",
+        "sub-d07",
+        "sub-d11",
+        "sub-d23",
+        "sub-d30",
+        "sub-d33",
+        "sub-d39"
+      ]
+    },
+    {
+      "schema_version": 2,
+      "seed": 1234123123,
+      "outer_folds": 5,
+      "fold": 1,
+      "train": [
+        "sub-d02",
+        "sub-d06",
+        "sub-d07",
+        "sub-d09",
+        "sub-d11",
+        "sub-d15",
+        "sub-d16",
+        "sub-d17",
+        "sub-d18",
+        "sub-d20",
+        "sub-d21",
+        "sub-d26",
+        "sub-d27",
+        "sub-d28",
+        "sub-d29",
+        "sub-d30",
+        "sub-d32",
+        "sub-d33",
+        "sub-d34"
+      ],
+      "validation": [
+        "sub-d05",
+        "sub-d23",
+        "sub-d25",
+        "sub-d37",
+        "sub-d38",
+        "sub-d39"
+      ],
+      "test": [
+        "sub-d04",
+        "sub-d13",
+        "sub-d14",
+        "sub-d22",
+        "sub-d31",
+        "sub-d35",
+        "sub-d36"
+      ]
+    },
+    {
+      "schema_version": 2,
+      "seed": 1234123123,
+      "outer_folds": 5,
+      "fold": 2,
+      "train": [
+        "sub-d06",
+        "sub-d07",
+        "sub-d09",
+        "sub-d11",
+        "sub-d13",
+        "sub-d15",
+        "sub-d16",
+        "sub-d18",
+        "sub-d20",
+        "sub-d21",
+        "sub-d23",
+        "sub-d25",
+        "sub-d29",
+        "sub-d30",
+        "sub-d31",
+        "sub-d34",
+        "sub-d35",
+        "sub-d36",
+        "sub-d38",
+        "sub-d39"
+      ],
+      "validation": [
+        "sub-d04",
+        "sub-d14",
+        "sub-d22",
+        "sub-d26",
+        "sub-d32",
+        "sub-d33"
+      ],
+      "test": [
+        "sub-d02",
+        "sub-d05",
+        "sub-d17",
+        "sub-d27",
+        "sub-d28",
+        "sub-d37"
+      ]
+    },
+    {
+      "schema_version": 2,
+      "seed": 1234123123,
+      "outer_folds": 5,
+      "fold": 3,
+      "train": [
+        "sub-d02",
+        "sub-d04",
+        "sub-d05",
+        "sub-d07",
+        "sub-d11",
+        "sub-d13",
+        "sub-d15",
+        "sub-d16",
+        "sub-d18",
+        "sub-d21",
+        "sub-d22",
+        "sub-d28",
+        "sub-d29",
+        "sub-d30",
+        "sub-d31",
+        "sub-d33",
+        "sub-d34",
+        "sub-d36",
+        "sub-d37",
+        "sub-d39"
+      ],
+      "validation": [
+        "sub-d06",
+        "sub-d14",
+        "sub-d17",
+        "sub-d23",
+        "sub-d27",
+        "sub-d35"
+      ],
+      "test": [
+        "sub-d09",
+        "sub-d20",
+        "sub-d25",
+        "sub-d26",
+        "sub-d32",
+        "sub-d38"
+      ]
+    },
+    {
+      "schema_version": 2,
+      "seed": 1234123123,
+      "outer_folds": 5,
+      "fold": 4,
+      "train": [
+        "sub-d02",
+        "sub-d04",
+        "sub-d05",
+        "sub-d06",
+        "sub-d07",
+        "sub-d09",
+        "sub-d11",
+        "sub-d14",
+        "sub-d17",
+        "sub-d22",
+        "sub-d23",
+        "sub-d28",
+        "sub-d30",
+        "sub-d32",
+        "sub-d33",
+        "sub-d35",
+        "sub-d36",
+        "sub-d37",
+        "sub-d38",
+        "sub-d39"
+      ],
+      "validation": [
+        "sub-d13",
+        "sub-d20",
+        "sub-d25",
+        "sub-d26",
+        "sub-d27",
+        "sub-d31"
+      ],
+      "test": [
+        "sub-d15",
+        "sub-d16",
+        "sub-d18",
+        "sub-d21",
+        "sub-d29",
+        "sub-d34"
+      ]
+    }
+  ],
+  "seeds": [
+    123,
+    10123,
+    20123,
+    30123,
+    40123
+  ],
+  "python": "C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python39\\python.exe",
+  "participants_sha256": "764341b94766b721168382473fafbb4ecf6188196cbdfa6f80a004eb12765070",
+  "source_hashes": {
+    "ceti-age/data.py": "be9fb11b73868e3f05d0a2bed1d7d84d78019d2a7fbf26b7b02c4679b02f51fb",
+    "ceti-age/search.py": "ceb43b8972fcf6b6e6170916701ac2d620842df3c343af909859fab9a067972d",
+    "ceti-age/metrics.py": "373bfca65825e0c67a118c1596187a6bb303d254b83d752c9234e6389a31bdcd",
+    "ceti-age/ga_search.py": "abff92d1c23523247dd97cbb4e9502c865ed52c14e9097f26b8f0efc2b7b743d",
+    "ceti/models.py": "8685b193aad28fe01635959b3b4be5793c94bb0446fef195d74bc7fc2650be20",
+    "experiments/ceti-age/esnas.py": "4dcdb559e1f06cbbf58bf6d821779467a1b3c18015f7945674041bc526485f49",
+    "experiments/ceti-age/bo.py": "6543c37a89e99e7fc493bfd400ac6efe79c52e99ab3f951500e271478f256a1b",
+    "experiments/ceti-age/ga.py": "0bbe0b6c41ac6e3cdd1172aeccea0d4a5cff8f454cc76c7cbbd0f638bb174fc2",
+    "experiments/ceti-age/compare_runs.py": "93d372741bbb845e8f9ffaae3fe679250e8586b53b7df5ff0a022dc36793cdb0",
+    "experiments/ceti-age/repeat_runs.py": "f2e79e3996b760f55e049e05b1910cc6328c3a0fefaa5a927e4e5f4793b92014",
+    "src/algorithms/ESN_GA_BO.py": "671908d56ee45e4e83bbd5dd58ee53b031eec392be747ba968a689b83bf6bb0b",
+    "src/algorithms/ESN_GA.py": "a597c967801bfc714e0e64be20a88ca791714423b283c542b422d4cb891ec15a",
+    "src/algorithms/GA_Base.py": "280f2703d6277bb285dceea1549d3c05f6430f1a6254c2521d15696ce2283d76",
+    "src/parallel_processing.py": "e6cf98273f2c3f952b5d41e5794c7bdbf28854dc53b228e82eb9416408019a90",
+    "experiments/ceti-age/cv_runs.py": "3f5ec8fd8b503ef6165f4ec0668eea9b96ddc262f8607fd5488867600875ad5b"
+  },
+  "created_utc": "2026-12-09T15:52:05.464094+00:00"
+}

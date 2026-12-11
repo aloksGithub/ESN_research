@@ -1,0 +1,92 @@
+{
+  "data_root": "C:\\Users\\admin\\Desktop\\ESN_research\\data\\ceti_age_dataset\\ceti-age-kinematics\\ceti-age-kinematics",
+  "split_manifest": "C:\\Users\\admin\\Desktop\\ESN_research\\results\\ceti_age_cv\\20261209_225205_458099\\fold_03\\split.json",
+  "output_dir": "C:\\Users\\admin\\Desktop\\ESN_research\\results\\ceti_age_cv\\20261209_225205_458099\\fold_03\\bo",
+  "seed": 30123,
+  "frames": 20,
+  "task_set": "all30",
+  "feature_set": "temporal_bins",
+  "warmup": 3,
+  "random_points": 9,
+  "iterations": 290,
+  "num_evals": 3,
+  "n_jobs": 3,
+  "timeout": 60.0,
+  "min_units": 32,
+  "max_units": 512,
+  "evaluate_test": true,
+  "smoke_test": false,
+  "topology": "Input -> Reservoir -> Ridge",
+  "excluded_tasks": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e05",
+    "r01",
+    "r02",
+    "r03",
+    "r04",
+    "r05",
+    "r06",
+    "r07",
+    "r08"
+  ],
+  "split_seed": 1234123123,
+  "bounds": {
+    "1_units": [
+      32,
+      512
+    ],
+    "1_lr": [
+      0.2,
+      1.0
+    ],
+    "1_sr": [
+      0.2,
+      1.5
+    ],
+    "1_input_connectivity": [
+      0.05,
+      0.5
+    ],
+    "1_rc_connectivity": [
+      0.05,
+      0.5
+    ],
+    "2_ridge": [
+      0.0,
+      0.001
+    ]
+  },
+  "seed_model": {
+    "units": 328,
+    "lr": 0.65,
+    "sr": 0.4,
+    "input_connectivity": 0.05,
+    "rc_connectivity": 0.5,
+    "ridge": 1e-05
+  },
+  "candidate_count": 300,
+  "scheduled_fit_slots": 900,
+  "selection": "Mean segment-level validation macro-F1 across all fixed seeds; every seed must succeed.",
+  "class_names": [
+    "c01",
+    "g01",
+    "g02",
+    "h01",
+    "h02",
+    "o01",
+    "o02",
+    "o03",
+    "o04",
+    "o05",
+    "o06",
+    "s01",
+    "u01",
+    "w01",
+    "w02",
+    "w03",
+    "w04"
+  ]
+}
