@@ -1,0 +1,86 @@
+ESNAS: train (13680, 306), validation (4320, 306); 20 frames/segment; 17 tasks; feature_set=temporal_bins; n_jobs=20; nominal fit slots=3300
+Generating population
+=======================Generation 1=======================
+Generating offspring
+Time taken to generate offspring: 8.85473895072937 seconds
+Offspring generated 8.865656852722168
+Offspring evaluated 298.1499216556549
+Best so far: [0.19245127811697513, 0.8410493827160495]
+Failure rate: 27.0%
+Time taken: 298.1499216556549
+=======================Generation 2=======================
+Generating offspring
+Time taken to generate offspring: 16.46653151512146 seconds
+Offspring generated 16.477530241012573
+Offspring evaluated 263.17644596099854
+Best so far: [0.19245127811697513, 0.8410493827160495]
+Failure rate: 37.0%
+Time taken: 263.17644596099854
+=======================Generation 3=======================
+Generating offspring
+Time taken to generate offspring: 8.496622085571289 seconds
+Offspring generated 8.507047176361084
+Offspring evaluated 252.93640995025635
+Best so far: [0.19245127811697513, 0.8410493827160495]
+Failure rate: 42.0%
+Time taken: 252.93640995025635
+=======================Generation 4=======================
+Generating offspring
+Time taken to generate offspring: 8.561880826950073 seconds
+Offspring generated 8.577247619628906
+Offspring evaluated 263.88516783714294
+Best so far: [0.19245127811697513, 0.8410493827160495]
+Failure rate: 44.0%
+Time taken: 263.88618779182434
+=======================Generation 5=======================
+Generating offspring
+Time taken to generate offspring: 8.51283884048462 seconds
+Offspring generated 8.524307012557983
+Offspring evaluated 310.3542778491974
+Best so far: [0.19245127811697513, 0.8410493827160495]
+Failure rate: 44.0%
+Time taken: 310.3542778491974
+=======================Generation 6=======================
+Generating offspring
+Time taken to generate offspring: 8.526896238327026 seconds
+Offspring generated 8.540345191955566
+Offspring evaluated 275.9383056163788
+Best so far: [0.1906184130918779, 0.8333333333333334]
+Failure rate: 41.0%
+Time taken: 275.9383056163788
+=======================Generation 7=======================
+Generating offspring
+Time taken to generate offspring: 8.723241090774536 seconds
+Offspring generated 8.740652799606323
+Offspring evaluated 284.459436416626
+Best so far: [0.1906184130918779, 0.8333333333333334]
+Failure rate: 42.0%
+Time taken: 284.459436416626
+=======================Generation 8=======================
+Generating offspring
+Time taken to generate offspring: 8.576266050338745 seconds
+Offspring generated 8.588712453842163
+Offspring evaluated 302.7353868484497
+Best so far: [0.1906184130918779, 0.8333333333333334]
+Failure rate: 41.0%
+Time taken: 302.7363715171814
+=======================Generation 9=======================
+Generating offspring
+Time taken to generate offspring: 9.269269704818726 seconds
+Offspring generated 9.284770488739014
+Offspring evaluated 316.8882598876953
+Best so far: [0.1906184130918779, 0.8333333333333334]
+Failure rate: 38.0%
+Time taken: 316.8882598876953
+=======================Generation 10=======================
+Generating offspring
+Time taken to generate offspring: 8.917784214019775 seconds
+Offspring generated 8.933198690414429
+Offspring evaluated 354.5990493297577
+Best so far: [0.1906184130918779, 0.8333333333333334]
+Failure rate: 39.0%
+Time taken: 354.5990493297577
+Selection mean validation F1=0.8094; first-seed validation F1=0.7953
+Held-out test F1=0.7722
+Timing: data load=232.2s; search=3215.8s; total=3526.2s
+Results: C:\Users\admin\Desktop\ESN_research\results\ceti_age_cv\20261209_225205_458099\fold_00\esnas

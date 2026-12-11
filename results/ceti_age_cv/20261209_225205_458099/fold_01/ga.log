@@ -1,0 +1,610 @@
+GA: train (13680, 306), validation (4320, 306); 20 frames/segment; 17 tasks; feature_set=temporal_bins; n_jobs=20; nominal fit slots=1800
+Generating population
+Evaluating population
+Warning: Job 5 timed out after waiting 180.01s (budget 180.0s)
+=======================Generation 1=======================
+Generating offspring
+Time taken to generate offspring: 9.343069553375244 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.02s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.02s (budget 180.0s)
+Best so far: [0.1984857789184694, 0.8348765432098766]
+Failure rate: 75.0%
+Time taken: 189.7300410270691
+=======================Generation 2=======================
+Generating offspring
+Time taken to generate offspring: 16.724231719970703 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.1984857789184694, 0.8348765432098766]
+Failure rate: 90.0%
+Time taken: 197.06739044189453
+=======================Generation 3=======================
+Generating offspring
+Time taken to generate offspring: 8.60995888710022 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.1984857789184694, 0.8348765432098766]
+Failure rate: 95.0%
+Time taken: 188.94982933998108
+=======================Generation 4=======================
+Generating offspring
+Time taken to generate offspring: 17.199642658233643 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.1984857789184694, 0.8348765432098766]
+Failure rate: 90.0%
+Time taken: 197.54986190795898
+=======================Generation 5=======================
+Generating offspring
+Time taken to generate offspring: 8.369320392608643 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.1984857789184694, 0.8348765432098766]
+Failure rate: 85.0%
+Time taken: 188.77561831474304
+=======================Generation 6=======================
+Generating offspring
+Time taken to generate offspring: 8.57269024848938 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.01s (budget 180.0s)
+Resetting population due to stagnation
+Generating population
+Evaluating population
+Warning: Job 1 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.1984857789184694, 0.8348765432098766]
+Failure rate: 35.0%
+Time taken: 375.58754324913025
+=======================Generation 7=======================
+Generating offspring
+Time taken to generate offspring: 8.548490285873413 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.1984857789184694, 0.8348765432098766]
+Failure rate: 75.0%
+Time taken: 188.91537833213806
+=======================Generation 8=======================
+Generating offspring
+Time taken to generate offspring: 8.544910192489624 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.1984857789184694, 0.8348765432098766]
+Failure rate: 100.0%
+Time taken: 188.90566396713257
+=======================Generation 9=======================
+Generating offspring
+Time taken to generate offspring: 9.167871475219727 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.1984857789184694, 0.8348765432098766]
+Failure rate: 100.0%
+Time taken: 189.519061088562
+=======================Generation 10=======================
+Generating offspring
+Time taken to generate offspring: 16.627538919448853 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.00s (budget 180.0s)
+Best so far: [0.1984857789184694, 0.8348765432098766]
+Failure rate: 95.0%
+Time taken: 196.9824104309082
+=======================Generation 11=======================
+Generating offspring
+Time taken to generate offspring: 8.241638898849487 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.02s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.02s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.02s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.02s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.02s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.02s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.02s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.02s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.02s (budget 180.0s)
+Best so far: [0.1984857789184694, 0.8348765432098766]
+Failure rate: 80.0%
+Time taken: 188.64218616485596
+=======================Generation 12=======================
+Generating offspring
+Time taken to generate offspring: 8.20770001411438 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.01s (budget 180.0s)
+Resetting population due to stagnation
+Generating population
+Evaluating population
+Best so far: [0.190949158921058, 0.8395061728395062]
+Failure rate: 25.0%
+Time taken: 262.21653413772583
+=======================Generation 13=======================
+Generating offspring
+Time taken to generate offspring: 8.453549146652222 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.00s (budget 180.0s)
+Best so far: [0.190949158921058, 0.8395061728395062]
+Failure rate: 30.0%
+Time taken: 188.8430347442627
+=======================Generation 14=======================
+Generating offspring
+Time taken to generate offspring: 16.78451943397522 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.00s (budget 180.0s)
+Best so far: [0.190949158921058, 0.8395061728395062]
+Failure rate: 75.0%
+Time taken: 197.18495106697083
+=======================Generation 15=======================
+Generating offspring
+Time taken to generate offspring: 8.429929971694946 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.190949158921058, 0.8395061728395062]
+Failure rate: 80.0%
+Time taken: 188.80435037612915
+=======================Generation 16=======================
+Generating offspring
+Time taken to generate offspring: 8.304386854171753 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.190949158921058, 0.8395061728395062]
+Failure rate: 75.0%
+Time taken: 188.629629611969
+=======================Generation 17=======================
+Generating offspring
+Time taken to generate offspring: 19.684937953948975 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.190949158921058, 0.8395061728395062]
+Failure rate: 65.0%
+Time taken: 200.09823560714722
+=======================Generation 18=======================
+Generating offspring
+Time taken to generate offspring: 8.628196716308594 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.01s (budget 180.0s)
+Resetting population due to stagnation
+Generating population
+Evaluating population
+Best so far: [0.17955593837604303, 0.8518518518518517]
+Failure rate: 20.0%
+Time taken: 295.0282852649689
+=======================Generation 19=======================
+Generating offspring
+Time taken to generate offspring: 17.336552143096924 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.17955593837604303, 0.8518518518518517]
+Failure rate: 45.0%
+Time taken: 197.73436999320984
+=======================Generation 20=======================
+Generating offspring
+Time taken to generate offspring: 8.436938047409058 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.00s (budget 180.0s)
+Best so far: [0.17955593837604303, 0.8518518518518517]
+Failure rate: 90.0%
+Time taken: 188.81292581558228
+=======================Generation 21=======================
+Generating offspring
+Time taken to generate offspring: 8.939367771148682 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.00s (budget 180.0s)
+Best so far: [0.17955593837604303, 0.8518518518518517]
+Failure rate: 95.0%
+Time taken: 189.29416418075562
+=======================Generation 22=======================
+Generating offspring
+Time taken to generate offspring: 8.626954555511475 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.00s (budget 180.0s)
+Best so far: [0.17955593837604303, 0.8518518518518517]
+Failure rate: 95.0%
+Time taken: 188.98959708213806
+=======================Generation 23=======================
+Generating offspring
+Time taken to generate offspring: 8.570805788040161 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.00s (budget 180.0s)
+Best so far: [0.17955593837604303, 0.8518518518518517]
+Failure rate: 95.0%
+Time taken: 188.94378328323364
+=======================Generation 24=======================
+Generating offspring
+Time taken to generate offspring: 8.53666353225708 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.01s (budget 180.0s)
+Resetting population due to stagnation
+Generating population
+Evaluating population
+Best so far: [0.17955593837604303, 0.8518518518518517]
+Failure rate: 25.0%
+Time taken: 300.2773668766022
+=======================Generation 25=======================
+Generating offspring
+Time taken to generate offspring: 8.542291402816772 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.00s (budget 180.0s)
+Best so far: [0.17955593837604303, 0.8518518518518517]
+Failure rate: 35.0%
+Time taken: 188.89174151420593
+=======================Generation 26=======================
+Generating offspring
+Time taken to generate offspring: 17.185749769210815 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.00s (budget 180.0s)
+Best so far: [0.17955593837604303, 0.8518518518518517]
+Failure rate: 65.0%
+Time taken: 197.5986762046814
+=======================Generation 27=======================
+Generating offspring
+Time taken to generate offspring: 8.78406310081482 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.00s (budget 180.0s)
+Best so far: [0.17955593837604303, 0.8518518518518517]
+Failure rate: 90.0%
+Time taken: 189.18796133995056
+=======================Generation 28=======================
+Generating offspring
+Time taken to generate offspring: 8.928317070007324 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.17955593837604303, 0.8518518518518517]
+Failure rate: 75.0%
+Time taken: 189.32462239265442
+=======================Generation 29=======================
+Generating offspring
+Time taken to generate offspring: 8.838180541992188 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.00s (budget 180.0s)
+Best so far: [0.17955593837604303, 0.8518518518518517]
+Failure rate: 85.0%
+Time taken: 189.2224690914154
+Selection mean validation F1=0.8204; first-seed validation F1=0.8169
+Held-out test F1=0.8028
+Timing: data load=271.9s; search=6222.2s; total=6533.4s
+Results: C:\Users\admin\Desktop\ESN_research\results\ceti_age_cv\20261209_225205_458099\fold_01\ga

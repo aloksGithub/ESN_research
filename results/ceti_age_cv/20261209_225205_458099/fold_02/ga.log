@@ -1,0 +1,263 @@
+GA: train (14400, 306), validation (4320, 306); 20 frames/segment; 17 tasks; feature_set=temporal_bins; n_jobs=20; nominal fit slots=1800
+Generating population
+Evaluating population
+=======================Generation 1=======================
+Generating offspring
+Time taken to generate offspring: 9.222708702087402 seconds
+Evaluating population
+Best so far: [0.24474263190901294, 0.763888888888889]
+Failure rate: 0.0%
+Time taken: 115.55198884010315
+=======================Generation 2=======================
+Generating offspring
+Time taken to generate offspring: 8.647871494293213 seconds
+Evaluating population
+Best so far: [0.24474263190901294, 0.763888888888889]
+Failure rate: 0.0%
+Time taken: 136.3492832183838
+=======================Generation 3=======================
+Generating offspring
+Time taken to generate offspring: 8.59810471534729 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 0.0%
+Time taken: 98.53344559669495
+=======================Generation 4=======================
+Generating offspring
+Time taken to generate offspring: 17.411542177200317 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 0.0%
+Time taken: 106.22675466537476
+=======================Generation 5=======================
+Generating offspring
+Time taken to generate offspring: 16.978861808776855 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 0.0%
+Time taken: 104.9374566078186
+=======================Generation 6=======================
+Generating offspring
+Time taken to generate offspring: 17.24268078804016 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 0.0%
+Time taken: 107.1774640083313
+=======================Generation 7=======================
+Generating offspring
+Time taken to generate offspring: 8.540531873703003 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 0.0%
+Time taken: 99.03538179397583
+=======================Generation 8=======================
+Generating offspring
+Time taken to generate offspring: 8.406256198883057 seconds
+Evaluating population
+Resetting population due to stagnation
+Generating population
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 20.0%
+Time taken: 205.06678128242493
+=======================Generation 9=======================
+Generating offspring
+Time taken to generate offspring: 17.153706312179565 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 20.0%
+Time taken: 123.71247744560242
+=======================Generation 10=======================
+Generating offspring
+Time taken to generate offspring: 8.495066165924072 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 25.0%
+Time taken: 99.13657808303833
+=======================Generation 11=======================
+Generating offspring
+Time taken to generate offspring: 8.580567121505737 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 25.0%
+Time taken: 107.32480978965759
+=======================Generation 12=======================
+Generating offspring
+Time taken to generate offspring: 8.510527849197388 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 15.0%
+Time taken: 117.20963478088379
+=======================Generation 13=======================
+Generating offspring
+Time taken to generate offspring: 8.4962739944458 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 20.0%
+Time taken: 96.41725587844849
+=======================Generation 14=======================
+Generating offspring
+Time taken to generate offspring: 8.49709439277649 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 20.0%
+Time taken: 91.56553888320923
+=======================Generation 15=======================
+Generating offspring
+Time taken to generate offspring: 8.413119316101074 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 10.0%
+Time taken: 93.6821801662445
+=======================Generation 16=======================
+Generating offspring
+Time taken to generate offspring: 8.600722551345825 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 5.0%
+Time taken: 102.43123626708984
+=======================Generation 17=======================
+Generating offspring
+Time taken to generate offspring: 8.494316577911377 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 5.0%
+Time taken: 116.8641927242279
+=======================Generation 18=======================
+Generating offspring
+Time taken to generate offspring: 8.544335842132568 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 5.0%
+Time taken: 107.9967885017395
+=======================Generation 19=======================
+Generating offspring
+Time taken to generate offspring: 8.566227674484253 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 5.0%
+Time taken: 88.36238956451416
+=======================Generation 20=======================
+Generating offspring
+Time taken to generate offspring: 8.872244358062744 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 0.0%
+Time taken: 62.419636487960815
+=======================Generation 21=======================
+Generating offspring
+Time taken to generate offspring: 8.402185916900635 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 0.0%
+Time taken: 62.204169511795044
+=======================Generation 22=======================
+Generating offspring
+Time taken to generate offspring: 8.61638331413269 seconds
+Evaluating population
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 0.0%
+Time taken: 98.76804327964783
+=======================Generation 23=======================
+Generating offspring
+Time taken to generate offspring: 17.03578209877014 seconds
+Evaluating population
+Resetting population due to stagnation
+Generating population
+Evaluating population
+Warning: Job 9 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 30.0%
+Time taken: 289.6620111465454
+=======================Generation 24=======================
+Generating offspring
+Time taken to generate offspring: 17.58154582977295 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 7 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 10 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 45.0%
+Time taken: 197.96619176864624
+=======================Generation 25=======================
+Generating offspring
+Time taken to generate offspring: 17.529924631118774 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 8 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 50.0%
+Time taken: 197.90182662010193
+=======================Generation 26=======================
+Generating offspring
+Time taken to generate offspring: 17.59754180908203 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 5 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 9 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 18 timed out after waiting 180.00s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.00s (budget 180.0s)
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 50.0%
+Time taken: 197.99270224571228
+=======================Generation 27=======================
+Generating offspring
+Time taken to generate offspring: 17.498913764953613 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 1 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 2 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 3 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 13 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 14 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 16 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 17 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 19 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 50.0%
+Time taken: 197.88581824302673
+=======================Generation 28=======================
+Generating offspring
+Time taken to generate offspring: 19.453218698501587 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 4 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 6 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 12 timed out after waiting 180.01s (budget 180.0s)
+Best so far: [0.2306230029008419, 0.7669753086419754]
+Failure rate: 20.0%
+Time taken: 199.8297119140625
+=======================Generation 29=======================
+Generating offspring
+Time taken to generate offspring: 8.579502582550049 seconds
+Evaluating population
+Warning: Job 0 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 11 timed out after waiting 180.01s (budget 180.0s)
+Warning: Job 15 timed out after waiting 180.01s (budget 180.0s)
+Resetting population due to stagnation
+Generating population
+Evaluating population
+Best so far: [0.21962676310494944, 0.7762345679012346]
+Failure rate: 20.0%
+Time taken: 295.41973519325256
+Selection mean validation F1=0.7804; first-seed validation F1=0.7667
+Held-out test F1=0.7942
+Timing: data load=129.0s; search=4046.4s; total=4208.5s
+Results: C:\Users\admin\Desktop\ESN_research\results\ceti_age_cv\20261209_225205_458099\fold_02\ga
