@@ -51,7 +51,8 @@ def save_json(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
 
 
-def search_command(method, seed, directory, smoke_test, split_manifest=None):
+def search_command(method, seed, directory, smoke_test, split_manifest=None, *,
+                   equal_candidates=False):
     script = EXPERIMENT_DIR / f"{method}.py"
     command = [sys.executable, str(script), "--task-set", "all30",
                "--feature-set", "temporal_bins", "--frames", "20",
@@ -60,26 +61,33 @@ def search_command(method, seed, directory, smoke_test, split_manifest=None):
     if split_manifest is not None:
         command += ["--split-manifest", str(split_manifest)]
     if method == "esnas":
-        command += ["--population", "20", "--generations", "10", "--bo-init", "0",
+        command += ["--population", "20", "--generations", "11" if equal_candidates else "10",
+                    "--bo-init", "0",
                     "--bo-iter", "4", "--num-evals", "3", "--n-jobs", "20",
                     "--timeout", "60", "--memory-limit", "320",
                     "--min-nodes", "1", "--max-nodes", "2"]
     elif method == "bo":
-        command += ["--random-points", "9", "--iterations", "290",
+        # One fixed probe plus the random points form the initial BO design.
+        command += ["--random-points", "39" if equal_candidates else "9",
+                    "--iterations", "1160" if equal_candidates else "290",
                     "--num-evals", "3", "--n-jobs", "3", "--timeout", "60",
                     "--min-units", "32", "--max-units", "512"]
     elif method == "ga":
-        command += ["--population", "20", "--generations", "29",
+        command += ["--population", "40" if equal_candidates else "20", "--generations", "29",
                     "--num-evals", "3", "--n-jobs", "20", "--timeout", "60",
                     "--memory-limit", "320", "--min-nodes", "1", "--max-nodes", "2"]
     else:
         raise ValueError(f"Unknown method: {method}")
     command += ["--smoke-test", "--no-evaluate-test"] if smoke_test else ["--evaluate-test"]
+    if equal_candidates and method in ("esnas", "ga"):
+        command.append("--no-stagnation-reset")
     return command
 
 
-def run_search(method, seed, directory, smoke_test, split_manifest=None):
-    command = search_command(method, seed, directory, smoke_test, split_manifest)
+def run_search(method, seed, directory, smoke_test, split_manifest=None, *,
+               equal_candidates=False):
+    command = search_command(method, seed, directory, smoke_test, split_manifest,
+                             equal_candidates=equal_candidates)
     directory.parent.mkdir(parents=True, exist_ok=True)
     if directory.exists():
         if (directory / "report.json").exists():

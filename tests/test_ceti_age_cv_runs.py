@@ -22,6 +22,25 @@ spec.loader.exec_module(cv_runs)
 
 
 class CVRunsTests(unittest.TestCase):
+    def test_equal_candidate_commands_match_across_optimizers(self):
+        for method in cv_runs.METHODS:
+            with self.subTest(method=method):
+                command = cv_runs.search_command(
+                    method, 123, Path(method), False, Path("split.json"), equal_candidates=True)
+
+                def count(option):
+                    return int(command[command.index(option) + 1])
+
+                if method == "bo":
+                    candidates = 1 + count("--random-points") + count("--iterations")
+                else:
+                    self.assertIn("--no-stagnation-reset", command)
+                    candidates = count("--population") * (1 + count("--generations"))
+                    if method == "esnas":
+                        candidates *= 1 + count("--bo-init") + count("--bo-iter")
+                self.assertEqual(candidates, 1200)
+                self.assertEqual(count("--num-evals"), 3)
+
     def test_all_subjects_tested_once_with_inner_validation_isolated(self):
         groups = {f"older_{i:02d}": "OA" for i in range(20)}
         groups.update({f"younger_{i:02d}": "YA" for i in range(12)})

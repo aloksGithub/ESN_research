@@ -24,6 +24,8 @@ from data import DEFAULT_DATA_ROOT, inventory  # noqa: E402
 
 
 FOLDS = 5
+MATCHED_CANDIDATES = 1200
+MATCHED_FIT_SLOTS = MATCHED_CANDIDATES * 3
 SOURCE_FILES = (*PINNED_FILES, "experiments/ceti-age/cv_runs.py")
 CSV_FIELDS = ("fold", "seed", "train_subjects", "validation_subjects",
               "test_subjects", *(field for field in REPEAT_FIELDS
@@ -90,7 +92,7 @@ def metrics_from_confusion(matrix):
             "macro_f1": macro_f1}
 
 
-def fold_result(index, seed, fold_dir, split):
+def fold_result(index, seed, fold_dir, split, *, equal_candidates=False):
     """Verify shared data and collect test counts from each completed method."""
     row = repeat_result(index, seed, fold_dir)
     row["fold"] = row.pop("repeat")
@@ -102,6 +104,10 @@ def fold_result(index, seed, fold_dir, split):
         config = load_json(method_dir / "config.json")
         data = load_json(method_dir / "data.json")
         report = load_json(method_dir / "report.json")
+        if equal_candidates and (config["num_evals"] != 3 or
+                                 report["scheduled_fit_slots"] != MATCHED_FIT_SLOTS):
+            raise ValueError(f"{method} did not schedule {MATCHED_CANDIDATES} candidates "
+                             f"with three initializations in fold {index}")
         if Path(config["split_manifest"]).resolve() != (fold_dir / "split.json").resolve():
             raise ValueError(f"{method} used a different split manifest in fold {index}")
         if (Path(config["data_root"]).resolve() != DEFAULT_DATA_ROOT.resolve() or
@@ -159,6 +165,8 @@ def write_summary(batch_dir, rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--equal-candidates", action="store_true",
+                        help="Schedule 1,200 candidates per method per fold without extra resets.")
     parser.add_argument("--output-dir", type=Path,
                         help="Batch directory; use the same path with --resume.")
     parser.add_argument("--base-seed", type=int, default=DEFAULT_SEED)
@@ -178,8 +186,14 @@ def main():
     batch_dir = (args.output_dir or
                  ROOT / "results" / "ceti_age_cv" /
                  datetime.now().strftime("%Y%m%d_%H%M%S_%f")).resolve()
+    protocol = PROTOCOL.copy()
+    if args.equal_candidates:
+        protocol.update(esnas_nominal_fit_slots=MATCHED_FIT_SLOTS,
+                        ga_nominal_fit_slots=MATCHED_FIT_SLOTS,
+                        bo_scheduled_fit_slots=MATCHED_FIT_SLOTS,
+                        candidates_per_method=MATCHED_CANDIDATES, stagnation_reset=False)
     manifest = {
-        "format_version": 1, "methods": list(METHODS), "protocol": PROTOCOL,
+        "format_version": 1, "methods": list(METHODS), "protocol": protocol,
         "outer_folds": FOLDS, "folds": splits,
         "seeds": [args.base_seed + args.seed_step * i for i in range(FOLDS)],
         "python": sys.executable,
@@ -199,7 +213,7 @@ def main():
             for method in METHODS:
                 print("Example command:", subprocess.list2cmdline(search_command(
                     method, manifest["seeds"][index], fold_dir / method,
-                    False, fold_dir / "split.json")), flush=True)
+                    False, fold_dir / "split.json", equal_candidates=args.equal_candidates)), flush=True)
     if args.dry_run:
         return
 
@@ -226,14 +240,15 @@ def main():
             save_json(split_path, split)
         seed = manifest["seeds"][index]
         if all((fold_dir / method / "report.json").exists() for method in METHODS):
-            rows.append(fold_result(index, seed, fold_dir, split))
+            rows.append(fold_result(index, seed, fold_dir, split, equal_candidates=args.equal_candidates))
             continue
         if args.max_folds is not None and completed_now >= args.max_folds:
             break
         offset = index % len(METHODS)
         for method in METHODS[offset:] + METHODS[:offset]:
-            run_search(method, seed, fold_dir / method, False, split_path)
-        rows.append(fold_result(index, seed, fold_dir, split))
+            run_search(method, seed, fold_dir / method, False, split_path,
+                       equal_candidates=args.equal_candidates)
+        rows.append(fold_result(index, seed, fold_dir, split, equal_candidates=args.equal_candidates))
         completed_now += 1
         write_summary(batch_dir, rows)
     if completed_now == 0:

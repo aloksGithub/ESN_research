@@ -164,3 +164,19 @@ Use `--dry-run` to inspect all folds and commands without starting a search.
 The runner refuses to resume if its source files, Python executable, dataset
 participant list, or fold definitions changed. Search time is reported per
 method and fold; it excludes data loading and final testing.
+
+### Five folds with equal candidate counts
+
+To reuse the search seeds from the previous CV run (123 through 40123), run
+
+```bat
+python experiments\ceti-age\cv_runs.py --equal-candidates --base-seed 123
+```
+
+Each method schedules 1,200 candidates per fold with three initializations
+each. BO uses one fixed probe, 39 random points and 1,160 guided iterations.
+GA uses 40 individuals and 29 offspring generations. ESNAS uses 20 individuals
+and 11 offspring generations with five configurations per chromosome. Both
+include the initial population and disable stagnation resets to prevent
+extra evaluations. Penalties still count, so successful fits and elapsed
+times can differ. Keep both flags when resuming this run.

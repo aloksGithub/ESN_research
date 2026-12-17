@@ -69,6 +69,8 @@ def main():
                         help="Default is temporal bins for all30, raw channels for reaching4.")
     parser.add_argument("--warmup", type=int, default=3)
     parser.add_argument("--population", type=int, default=20)
+    parser.add_argument("--no-stagnation-reset", action="store_true",
+                        help="Keep the scheduled candidate count fixed during stagnation.")
     parser.add_argument("--generations", type=int, default=29,
                         help="GA generations after the initial population; 29 matches ESNAS's 1800 nominal fit slots.")
     parser.add_argument("--num-evals", type=int, default=3,
@@ -175,7 +177,7 @@ def main():
         generations=args.generations, populationSize=args.population,
         crossoverProbability=0.0 if args.smoke_test else 0.7,
         mutationProbability=0.0 if args.smoke_test else 0.2,
-        eliteSize=1, stagnationReset=5,
+        eliteSize=1, stagnationReset=args.generations + 1 if args.no_stagnation_reset else 5,
     )
     input_dim = data.trainX.shape[-1]
     seeds = ([seed_architecture(input_dim, classes, units) for units in (16, 32, 64, 128)]
